@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import { SUPABASE_URL } from '../../../../lib/supabase/config';
 import { getAuthenticatedUser } from '../../../../lib/security/auth';
 import { fingerprintJarvisAction, normalizeJarvisAction, signJarvisApproval, verifyJarvisApproval, JARVIS_APPROVAL_TTL_MS } from '../../../../lib/jarvis-permissions';
@@ -59,7 +60,7 @@ export async function POST(request) {
 
   if (body.operation === 'issue') {
     const now = Date.now();
-    const id = crypto.randomUUID();
+    const id = randomUUID();
     const expiresAt = new Date(now + JARVIS_APPROVAL_TTL_MS).toISOString();
     const payload = { id, sub:user.id, fp:fingerprint, iat:now, exp:now + JARVIS_APPROVAL_TTL_MS };
     const token = signJarvisApproval(payload, secret);
