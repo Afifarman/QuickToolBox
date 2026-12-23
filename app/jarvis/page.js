@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
+import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import './jarvis.css';
 
 const TOOLS = [
@@ -49,12 +50,26 @@ export default function JarvisPage() {
     window.speechSynthesis.speak(utterance);
   },[voice]);
   const requestOpen = useCallback((tool) => setPending({type:'tool',target:tool.href,summary:'Open ' + tool.title,details:tool.detail}),[]);
-  const approve = useCallback(() => {
-    const href = pending && pending.target;
-    if (!href || !TOOLS.some(tool => tool.href === href)) return;
-    setPending(null);
-    window.location.assign(href);
-  },[pending]);
+  const approve = useCallback(async (action) => {
+    const normalized = normalizeJarvisAction(action);
+    if (!normalized.allowed) { setError('এই Action অনুমোদিত নয়।'); return; }
+    if (action.type === 'tool') {
+      if (!ALLOWED_JARVIS_TOOLS.has(action.target) || !TOOLS.some(tool => tool.href === action.target)) { setError('এই Tool route অনুমোদিত নয়।'); return; }
+      setPending(null);
+      window.location.assign(action.target);
+      return;
+    }
+    try {
+      const issue = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'issue',action:normalized.action}) });
+      const issued = await issue.json().catch(()=>({}));
+      if (!issue.ok || !issued.ticket) throw new Error(issued.error || 'Approval Ticket তৈরি করা যায়নি।');
+      const consume = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'consume',action:normalized.action,ticket:issued.ticket}) });
+      const consumed = await consume.json().catch(()=>({}));
+      if (!consume.ok || !consumed.authorized) throw new Error(consumed.error || 'Approval Ticket যাচাই হয়নি।');
+      setPending(null);
+      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:'Approval Ticket সফলভাবে একবার ব্যবহার করে শেষ করা হয়েছে। তবে এই Preview সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।'}));
+    } catch (e) { setError(e && e.message ? e.message : 'Permission verification failed.'); }
+  },[]);
 
   async function send(value) {
     const text = String(value === undefined ? draft : value).trim();
@@ -64,6 +79,14 @@ export default function JarvisPage() {
     const userMessage = {id:makeId(),role:'user',content:text};
     const history = messages.concat(userMessage).slice(-10);
     setMessages(history);
+    const requestedAction = parseJarvisActionCommand(text);
+    if (requestedAction && requestedAction.error) { setError(requestedAction.error); return; }
+    if (requestedAction) {
+      const checked = normalizeJarvisAction(requestedAction);
+      if (!checked.allowed) { setError('এই Update/Delete অনুরোধটি অনুমোদিত নয়।'); return; }
+      setPending(checked.action);
+      return;
+    }
     const command = text.toLowerCase();
     if (/(open|launch|go to|খোলো|চালু কর|যাও|ওপেন)/i.test(command)) {
       const match = tools.find(tool => tool.words.some(word => command.includes(word)));
