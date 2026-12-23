@@ -17,6 +17,17 @@
 Apply `supabase/migrations/202612230001_jarvis_approval_tickets.sql` to the linked Supabase project. Configure `JARVIS_APPROVAL_SECRET` (32+ random characters) and server-only `SUPABASE_SERVICE_ROLE_KEY` in Vercel Preview. Never prefix secrets with `NEXT_PUBLIC_`.
 
 ## Execution boundary
-This PR implements permission and ticket issue/consume only. It does not mutate profile, favorite, saved-item, or history data: the current JARVIS app has no approved data-operation adapters. A consumed ticket returns `executor: not_configured`. Do not add an executor until each API independently checks ownership, validates allowed fields, and consumes the one-time ticket immediately before the side effect.
+- `POST /api/jarvis/execute` independently authenticates the session, checks same-origin, re-normalizes the complete action, verifies the signed ticket and action fingerprint, then atomically consumes the single-use database ticket before any side effect.
+- Profile updates are executed server-side through the authenticated Supabase user session (`auth.updateUser`). Only `displayName` (mapped to `full_name`) and `bio` are accepted; the browser cannot select another user ID.
+- Favorite, Saved Item, and History deletions are browser-local because the current app stores them in localStorage, not Supabase tables. The server authorizes the exact resource/record ID; the client then removes only that exact item from its matching localStorage collection. Favorites/History use the existing slug; Saved Items get a stable UUID when the user asks JARVIS to list saved items.
+- Favorite/Saved Item updates are deliberately denied until their actual storage models have a supported update adapter. No arbitrary resource/table/field is accepted.
+- If the executor fails after ticket consumption, the ticket remains consumed and the user must request a fresh approval. No automatic retry is attempted.
+- The UI requires exact uppercase `DELETE` for every delete operation. A ticket is action-specific, user-specific, expires after 60 seconds, and is single-use.
+
+Commands:
+- `update profile {"displayName":"New name"}`
+- `list favorites` then `delete favorite <slug>`
+- `list history` then `delete history <slug>`
+- `list saved items` then `delete saved item <uuid>`
 
 Never allow arbitrary SQL, shell commands, external URLs, or unrestricted API calls. GitHub merge and Production deployment are outside JARVIS permissions.
