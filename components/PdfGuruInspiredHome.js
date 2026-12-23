@@ -16,7 +16,6 @@ const tools = [
   { name: "Government Job Result Checker", description: "Open the government job result portal to check recruitment results.", href: "https://students.bd/result-checker/gov-job", category: "Career & Age", icon: "🏛️", tags: "government job result recruitment result checker career" },
   { name: "CV Maker", description: "Build a clean, professional CV.", href: "/cv-maker", category: "Career & Age", icon: "▤", tags: "resume cv job career" },
   { name: "AI Prompt Generator", description: "Create clearer prompts for AI workflows.", href: "/ai-prompts", category: "AI & Writing", icon: "⌘", tags: "prompt generator ai" },
-  { name: "Local AI Chat", description: "Explore browser-based local AI where your device supports it.", href: "/ai/local", category: "AI & Writing", icon: "◉", tags: "local offline browser ai" },
   { name: "AI Agent", description: "Open the AI agent workspace.", href: "/ai-agent", category: "AI & Writing", icon: "⌁", tags: "agent automate assistant" },
   { name: "Grade & Percentage Calculator", description: "Calculate marks, percentage and grade.", href: "/student-tools/grade-calculator", category: "Engineering & Diploma", icon: "📊", tags: "grade calculation marks percentage diploma engineering" },
   { name: "HSC Result Checker", description: "Open the HSC and equivalent result portal to check results and marksheets.", href: "https://students.bd/result-checker/hsc/", category: "Student Tools", icon: "🎓", tags: "hsc result marksheet education board result checker" },
