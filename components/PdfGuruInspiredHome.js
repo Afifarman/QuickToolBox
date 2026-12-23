@@ -18,6 +18,7 @@ const tools = [
   { name: "Local AI Chat", description: "Explore browser-based local AI where your device supports it.", href: "/ai/local", category: "AI & Writing", icon: "◉", tags: "local offline browser ai" },
   { name: "AI Agent", description: "Open the AI agent workspace.", href: "/ai-agent", category: "AI & Writing", icon: "⌁", tags: "agent automate assistant" },
   { name: "Grade & Percentage Calculator", description: "Calculate marks, percentage and grade.", href: "/student-tools/grade-calculator", category: "Engineering & Diploma", icon: "📊", tags: "grade calculation marks percentage diploma engineering" },
+  { name: "HSC Result Checker", description: "Open the HSC and equivalent result portal to check results and marksheets.", href: "https://students.bd/result-checker/hsc/", category: "Student Tools", icon: "🎓", tags: "hsc result marksheet education board result checker" },
   { name: "Study Timetable Generator", description: "Build a simple weekly study plan.", href: "/student-tools/study-timetable", category: "Student Tools", icon: "📅", tags: "study planner schedule timetable" },
   { name: "Study Time Calculator", description: "Divide study hours into daily targets.", href: "/student-tools/study-time-calculator", category: "Student Tools", icon: "⏰", tags: "study hours time" },
   { name: "Scientific Calculator", description: "Calculate supported arithmetic and scientific expressions.", href: "/student-tools/scientific-calculator", category: "ICT & Computer", icon: "🔢", tags: "math calculator sin sqrt engineering computer" },
