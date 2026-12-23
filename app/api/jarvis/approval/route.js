@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { SUPABASE_URL } from '../../../../lib/supabase/config';
 import { getAuthenticatedUser } from '../../../../lib/security/auth';
-import { fingerprintJarvisAction, normalizeJarvisAction, signJarvisApproval, verifyJarvisApproval, JARVIS_APPROVAL_TTL_MS } from '../../../../lib/jarvis-permissions';
+import { fingerprintJarvisAction, normalizeJarvisAction, signJarvisApproval, verifyJarvisApproval, JARVIS_APPROVAL_TTL_MS, getJarvisServiceRoleKey } from '../../../../lib/jarvis-permissions';
 
 export const runtime = 'nodejs';
 
@@ -17,8 +17,8 @@ function hasSameOrigin(request) {
 }
 
 function serviceHeaders() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key || key.length < 20) return null;
+  const key = getJarvisServiceRoleKey();
+  if (!key) return null;
   return { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' };
 }
 
