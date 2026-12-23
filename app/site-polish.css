@@ -165,3 +165,33 @@ button,.btn,.qt-home-primary,.qt-site-register { -webkit-tap-highlight-color:tra
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+/* Keep the global navigation usable on narrow mobile screens. */
+@media (max-width:680px) {
+  .qt-site-header {
+    gap:10px;
+    padding-inline:12px;
+  }
+  .qt-site-brand {
+    flex:0 0 auto;
+    gap:8px;
+    white-space:nowrap;
+  }
+  .qt-site-nav {
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:flex-end;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    white-space:nowrap;
+  }
+  .qt-site-nav::-webkit-scrollbar {
+    display:none;
+  }
+  .qt-site-nav>a {
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+}
