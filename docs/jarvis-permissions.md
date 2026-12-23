@@ -27,7 +27,7 @@ Apply `supabase/migrations/202612230001_jarvis_approval_tickets.sql` to the link
 Commands:
 - `update profile {"displayName":"New name"}`
 - `list favorites` then `delete favorite <slug>`
-- `list history` then `delete history <slug>`
+- `list history` then `delete history <uuid>`
 - `list saved items` then `delete saved item <uuid>`
 
 Never allow arbitrary SQL, shell commands, external URLs, or unrestricted API calls. GitHub merge and Production deployment are outside JARVIS permissions.
