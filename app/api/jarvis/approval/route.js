@@ -17,7 +17,10 @@ function hasSameOrigin(request) {
 }
 
 function serviceHeaders() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Vercel's Supabase integration can expose the service key under its
+  // generated, project-prefixed name. Accept that server-only variable too.
+  // Never read a NEXT_PUBLIC_* key for privileged database access.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_TEAL_PRISM_SUPABASE_SERVICE_ROLE_KEY;
   if (!key || key.length < 20) return null;
   return { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' };
 }
