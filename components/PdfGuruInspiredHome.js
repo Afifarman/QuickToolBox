@@ -13,6 +13,7 @@ const tools = [
   { name: "AI Platform", description: "Explore the available AI workspace and tools.", href: "/ai-platform", category: "AI & Writing", icon: "✧", tags: "ai platform models tools" },
   { name: "AI Photo Editor", description: "Open image editing workflows and supported actions.", href: "/ai-photo-editor", category: "Image Tools", icon: "◈", tags: "image photo edit ai" },
   { name: "Photo Studio", description: "Prepare passport photos and image layouts.", href: "/photo-studio", category: "Image Tools", icon: "▧", tags: "photo passport id image" },
+  { name: "Government Job Result Checker", description: "Open the government job result portal to check recruitment results.", href: "https://students.bd/result-checker/gov-job", category: "Career & Age", icon: "🏛️", tags: "government job result recruitment result checker career" },
   { name: "CV Maker", description: "Build a clean, professional CV.", href: "/cv-maker", category: "Career & Age", icon: "▤", tags: "resume cv job career" },
   { name: "AI Prompt Generator", description: "Create clearer prompts for AI workflows.", href: "/ai-prompts", category: "AI & Writing", icon: "⌘", tags: "prompt generator ai" },
   { name: "Local AI Chat", description: "Explore browser-based local AI where your device supports it.", href: "/ai/local", category: "AI & Writing", icon: "◉", tags: "local offline browser ai" },
