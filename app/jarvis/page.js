@@ -26,6 +26,8 @@ const TOOLS = [
   { title:'Profile', detail:'Your profile', href:'/profile', icon:'🪪', words:['profile','প্রোফাইল'] },
   { title:'Settings', detail:'Preferences', href:'/settings', icon:'⚙️', words:['settings','সেটিংস'] },
   { title:'Saved Items', detail:'Saved content', href:'/saved', icon:'📌', words:['saved items','saved','সেভ'] },
+  { title:'Login', detail:'Sign in to your account', href:'/login', icon:'🔑', words:['login','sign in','লগইন'] },
+  { title:'Reset Password', detail:'Recover account access', href:'/reset-password', icon:'🔓', words:['reset password','forgot password','পাসওয়ার্ড রিসেট'] },
 ];
 const makeId = () => 'j-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
 
