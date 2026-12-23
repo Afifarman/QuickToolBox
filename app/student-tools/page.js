@@ -52,6 +52,12 @@ const BANGLA_TOOLS = [
     card: 'Type Bangla with Avro / Unijoy and check spelling.',
     href: 'https://students.bd/bangla-typing-and-spell-checker',
   },
+  {
+    icon: '🎓',
+    title: 'Student Result Checker',
+    card: 'Open the students.bd result checker to find student examination results.',
+    href: 'https://students.bd/result-checker',
+  },
 ];
 
 export default function StudentToolsPage() {
