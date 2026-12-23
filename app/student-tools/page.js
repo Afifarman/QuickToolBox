@@ -3,11 +3,11 @@ import { LISTED_STUDENT_TOOLS } from '../../lib/student-tools';
 import { buildMetadata } from '../../lib/metadata';
 
 export const metadata = buildMetadata({
-  title: 'Free Student Tools – Calculators, Planners & Study Aids',
+  title: 'Free Student Tools & AI Study Assistant',
   description:
-    'Plan study time, run grade and GPA calculations, format citations and organize notes with 17 free browser-based student tools. No sign-up required.',
+    'Plan study time, run grade and GPA calculations, format citations and organize notes with 17 free browser-based student tools. Open the AI Study Assistant for AI-powered study help.',
   path: '/student-tools',
-  keywords: ['student tools', 'grade calculator', 'gpa calculator', 'study planner', 'free study tools'],
+  keywords: ['student tools', 'AI study assistant', 'grade calculator', 'gpa calculator', 'study planner', 'free study tools'],
 });
 
 export default function StudentToolsPage() {
@@ -28,6 +28,20 @@ export default function StudentToolsPage() {
               <strong aria-hidden="true">→</strong>
             </Link>
           ))}
+          <a
+            className="qt-student-directory-card"
+            href="https://ai.students.bd/en?utm_source=students.bd&utm_medium=homepage_section&utm_campaign=ai_promo"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open AI Study Assistant on students.bd in a new tab"
+          >
+            <i aria-hidden="true">🤖</i>
+            <div>
+              <h3>AI Study Assistant</h3>
+              <p>Get AI-powered help with study questions, explanations and learning tasks on students.bd.</p>
+            </div>
+            <strong aria-hidden="true">↗</strong>
+          </a>
         </div>
       </main>
       <footer>
