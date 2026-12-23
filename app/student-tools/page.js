@@ -58,7 +58,7 @@ export default function StudentToolsPage() {
   return (
     <>
       <main className="qt-student-directory" style={{ maxWidth: 1120, margin: '0 auto', padding: '48px 20px 80px' }}>
-        <small className="student-tools-eyebrow">STUDENT TOOLKIT</small>
+        <small className="qt-student-eyebrow">STUDENT TOOLKIT</small>
         <h1>Study smarter with the right tools.</h1>
         <p>Plan your study time, solve calculations, organize notes and prepare for exams—all in one place.</p>
         <div className="qt-student-directory-grid" style={{ marginTop: 28 }}>
