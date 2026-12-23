@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
+import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import './jarvis.css';
 
 const TOOLS = [
@@ -49,12 +50,26 @@ export default function JarvisPage() {
     window.speechSynthesis.speak(utterance);
   },[voice]);
   const requestOpen = useCallback((tool) => setPending({type:'tool',target:tool.href,summary:'Open ' + tool.title,details:tool.detail}),[]);
-  const approve = useCallback(() => {
-    const href = pending && pending.target;
-    if (!href || !TOOLS.some(tool => tool.href === href)) return;
-    setPending(null);
-    window.location.assign(href);
-  },[pending]);
+  const approve = useCallback(async (action) => {
+    const normalized = normalizeJarvisAction(action);
+    if (!normalized.allowed) { setError('এই Action অনুমোদিত নয়।'); return; }
+    if (action.type === 'tool') {
+      if (!ALLOWED_JARVIS_TOOLS.has(action.target) || !TOOLS.some(tool => tool.href === action.target)) { setError('এই Tool route অনুমোদিত নয়।'); return; }
+      setPending(null);
+      window.location.assign(action.target);
+      return;
+    }
+    try {
+      const issue = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'issue',action:normalized.action}) });
+      const issued = await issue.json().catch(()=>({}));
+      if (!issue.ok || !issued.ticket) throw new Error(issued.error || 'Approval Ticket তৈরি করা যায়নি।');
+      const consume = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'consume',action:normalized.action,ticket:issued.ticket}) });
+      const consumed = await consume.json().catch(()=>({}));
+      if (!consume.ok || !consumed.authorized) throw new Error(consumed.error || 'Approval Ticket যাচাই হয়নি।');
+      setPending(null);
+      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:'Approval Ticket সফলভাবে একবার ব্যবহার করে শেষ করা হয়েছে। তবে এই Preview সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।'}));
+    } catch (e) { setError(e && e.message ? e.message : 'Permission verification failed.'); }
+  },[]);
 
   async function send(value) {
     const text = String(value === undefined ? draft : value).trim();
@@ -64,6 +79,14 @@ export default function JarvisPage() {
     const userMessage = {id:makeId(),role:'user',content:text};
     const history = messages.concat(userMessage).slice(-10);
     setMessages(history);
+    const requestedAction = parseJarvisActionCommand(text);
+    if (requestedAction && requestedAction.error) { setError(requestedAction.error); return; }
+    if (requestedAction) {
+      const checked = normalizeJarvisAction(requestedAction);
+      if (!checked.allowed) { setError('এই Update/Delete অনুরোধটি অনুমোদিত নয়।'); return; }
+      setPending(checked.action);
+      return;
+    }
     const command = text.toLowerCase();
     if (/(open|launch|go to|খোলো|চালু কর|যাও|ওপেন)/i.test(command)) {
       const match = tools.find(tool => tool.words.some(word => command.includes(word)));
@@ -102,7 +125,7 @@ export default function JarvisPage() {
         <form className="jarvis-composer" onSubmit={e=>{e.preventDefault();send();}}><textarea ref={inputRef} rows={2} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}} placeholder={lang==='bn'?'যেমন: JSON Formatter খোলো':'Try: open JSON formatter'}/><button type="submit" disabled={busy||!draft.trim()}>{lang==='bn'?'পাঠান':'Send'} ↑</button></form>
       </div>
       <div className="jarvis-controls"><button className="jarvis-mic-button" type="button" onClick={startVoice}>🎙️ {lang==='bn'?'শোনা শুরু':'Listen'}</button><label className="jarvis-voice-toggle"><input type="checkbox" checked={voice} onChange={e=>setVoice(e.target.checked)}/>{lang==='bn'?'ভয়েস উত্তর':'Voice replies'}</label></div>
-      <p className="jarvis-privacy">প্রতিটি Tool খোলার আগে একবার অনুমতি লাগবে। ডেটা পরিবর্তন বা Delete এখনো সমর্থিত নয়।</p>
+      <p className="jarvis-privacy">Tool, Update ও Delete-এর আগে আলাদা অনুমতি লাগবে। Update/Delete ticket যাচাই হয়; এই সংস্করণে ডেটা পরিবর্তনের executor নেই।</p>
     </div><aside className="jarvis-tools-panel"><div className="jarvis-tools-heading"><span className="jarvis-eyebrow">SITE DIRECTORY</span><h2>QuickToolBox Tools & Features</h2><p>নির্বাচিত Tool খুলতে JARVIS-এর অনুমতি দিন।</p></div><div className="jarvis-tool-list">{tools.map(tool=><button type="button" className="jarvis-tool-card" key={tool.href} onClick={()=>requestOpen(tool)}><span className="jarvis-tool-icon">{tool.icon}</span><span className="jarvis-tool-copy"><b>{tool.title}</b><small>{tool.detail}</small></span><span className="jarvis-tool-arrow">→</span></button>)}</div></aside></section>
     {pending&&<JarvisPermissionGate action={pending} onApprove={approve} onCancel={()=>setPending(null)}/>}
   </main>;
