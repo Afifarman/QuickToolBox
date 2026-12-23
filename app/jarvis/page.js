@@ -73,7 +73,7 @@ export default function JarvisPage() {
         const next = action.resource === 'favorite'
           ? rows.filter(value => value !== action.recordId)
           : action.resource === 'history'
-            ? rows.filter(value => value?.slug !== action.recordId)
+            ? rows.filter(value => value?.id !== action.recordId)
             : rows.filter(value => value?.id !== action.recordId);
         if (next.length === rows.length) throw new Error('এই ID-র কোনো browser-local record পাওয়া যায়নি। Ticket নিরাপত্তার জন্য ইতিমধ্যে ব্যবহার হয়ে গেছে; নতুন approval নিন।');
         localStorage.setItem(key, JSON.stringify(next));
@@ -113,7 +113,10 @@ export default function JarvisPage() {
     if (/^(list|show) history$/i.test(text)) {
       try {
         const rows = JSON.parse(localStorage.getItem('qtb_history') || '[]');
-        const listing = Array.isArray(rows) && rows.length ? rows.filter(item=>item?.slug).map(item=>`• ${item.title || item.slug} — ID: ${item.slug}`).join('\\n') : 'কোনো History নেই।';
+        const items = Array.isArray(rows) ? rows : [];
+        const identified = items.filter(item=>item?.slug).map(item=>({...item, id:item.id || crypto.randomUUID()}));
+        localStorage.setItem('qtb_history', JSON.stringify(identified));
+        const listing = identified.length ? identified.map(item=>`• ${item.title || item.slug} — ID: ${item.id}`).join('\\n') : 'কোনো History নেই।';
         setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
       } catch { setError('History পড়া যায়নি।'); }
       return;
