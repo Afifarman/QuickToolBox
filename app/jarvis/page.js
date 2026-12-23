@@ -61,11 +61,25 @@ export default function JarvisPage() {
       const issue = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'issue',action:normalized.action}) });
       const issued = await issue.json().catch(()=>({}));
       if (!issue.ok || !issued.ticket) throw new Error(issued.error || 'Approval Ticket তৈরি করা যায়নি।');
-      const consume = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'consume',action:normalized.action,ticket:issued.ticket}) });
-      const consumed = await consume.json().catch(()=>({}));
-      if (!consume.ok || !consumed.authorized) throw new Error(consumed.error || 'Approval Ticket যাচাই হয়নি।');
+      const execute = await fetch('/api/jarvis/execute', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:normalized.action,ticket:issued.ticket}) });
+      const result = await execute.json().catch(()=>({}));
+      if (!execute.ok || !result.ok) throw new Error(result.error || 'অনুমোদিত কাজটি সম্পন্ন হয়নি।');
+      if (action.type === 'delete' && result.executor === 'browser_local_storage') {
+        const keys = { favorite:'qtb_favorites', saved_item:'qtb_saved', history:'qtb_history' };
+        const key = keys[action.resource];
+        let rows = [];
+        try { rows = JSON.parse(localStorage.getItem(key) || '[]'); } catch { rows = []; }
+        if (!Array.isArray(rows)) rows = [];
+        const next = action.resource === 'favorite'
+          ? rows.filter(value => value !== action.recordId)
+          : action.resource === 'history'
+            ? rows.filter(value => value?.id !== action.recordId)
+            : rows.filter(value => value?.id !== action.recordId);
+        if (next.length === rows.length) throw new Error('এই ID-র কোনো browser-local record পাওয়া যায়নি। Ticket নিরাপত্তার জন্য ইতিমধ্যে ব্যবহার হয়ে গেছে; নতুন approval নিন।');
+        localStorage.setItem(key, JSON.stringify(next));
+      }
       setPending(null);
-      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:'Approval Ticket সফলভাবে একবার ব্যবহার করে শেষ করা হয়েছে। তবে এই Preview সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।'}));
+      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:action.type === 'update' ? 'আপনার Profile নিরাপদে Update হয়েছে।' : 'নির্দিষ্ট browser-local record সফলভাবে Delete হয়েছে।'}));
     } catch (e) { setError(e && e.message ? e.message : 'Permission verification failed.'); }
   },[]);
 
@@ -77,6 +91,36 @@ export default function JarvisPage() {
     const userMessage = {id:makeId(),role:'user',content:text};
     const history = messages.concat(userMessage).slice(-10);
     setMessages(history);
+    if (/^(list|show) saved items$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_saved') || '[]');
+        const items = Array.isArray(rows) ? rows : [];
+        const identified = items.map(item => ({...item, id:item?.id || crypto.randomUUID()}));
+        localStorage.setItem('qtb_saved', JSON.stringify(identified));
+        const listing = identified.length ? identified.map(item => `• ${item.title || 'Saved result'} — ID: ${item.id}`).join('\\n') : 'কোনো Saved Item নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('Saved Items পড়া যায়নি।'); }
+      return;
+    }
+    if (/^(list|show) favorites$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_favorites') || '[]');
+        const listing = Array.isArray(rows) && rows.length ? rows.map(slug=>`• ${slug}`).join('\\n') : 'কোনো Favorite নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('Favorites পড়া যায়নি।'); }
+      return;
+    }
+    if (/^(list|show) history$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_history') || '[]');
+        const items = Array.isArray(rows) ? rows : [];
+        const identified = items.filter(item=>item?.slug).map(item=>({...item, id:item.id || crypto.randomUUID()}));
+        localStorage.setItem('qtb_history', JSON.stringify(identified));
+        const listing = identified.length ? identified.map(item=>`• ${item.title || item.slug} — ID: ${item.id}`).join('\\n') : 'কোনো History নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('History পড়া যায়নি।'); }
+      return;
+    }
     const requestedAction = parseJarvisActionCommand(text);
     if (requestedAction && requestedAction.error) { setError(requestedAction.error); return; }
     if (requestedAction) {

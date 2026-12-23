@@ -65,3 +65,17 @@ test('resolves the Vercel-prefixed server key without accepting public keys', as
   assert.equal(getJarvisServiceRoleKey({NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY:valid}), null);
   assert.equal(getJarvisServiceRoleKey({SUPABASE_TEAL_PRISM_SUPABASE_SERVICE_ROLE_KEY:'short'}), null);
 });
+
+
+test('permits only the implemented profile update executor', () => {
+  assert.equal(normalizeJarvisAction({type:'update',resource:'profile',recordId:'self',summary:'Update profile',changes:{displayName:'New'}}).allowed,true);
+  assert.equal(normalizeJarvisAction({type:'update',resource:'favorite',recordId:'tool_slug',summary:'Update favorite',changes:{label:'New'}}).allowed,false);
+  assert.equal(normalizeJarvisAction({type:'update',resource:'saved_item',recordId:uuid,summary:'Update saved item',changes:{title:'New'}}).allowed,false);
+});
+
+test('supports exact slug IDs for browser-local favorite and history deletion', () => {
+  assert.equal(normalizeJarvisAction({type:'delete',resource:'favorite',recordId:'unit-converter',summary:'Delete favorite'}).allowed,true);
+  assert.equal(normalizeJarvisAction({type:'delete',resource:'history',recordId:'student-tools',summary:'Delete history'}).allowed,true);
+  assert.equal(normalizeJarvisAction({type:'delete',resource:'favorite',recordId:'../../settings',summary:'Delete'}).allowed,false);
+  assert.equal(parseJarvisActionCommand('delete favorite unit-converter').recordId,'unit-converter');
+});
