@@ -1,7 +1,7 @@
 import { SITE_URL } from '../lib/site-config';
 import { LISTED_STUDENT_TOOLS } from '../lib/student-tools';
 
-// Only indexable routes belong here. /ai, /ai-platform and /ai/local are
+// Only indexable routes belong here. /ai-platform and /ai/local are
 // intentionally noindex and must stay out of the sitemap.
 const corePages = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
