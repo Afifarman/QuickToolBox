@@ -1,6 +1,7 @@
-node_modules
-.next
-out
-.env*
-!.env.example
-.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.adk/
+.pytest_cache/
+.coverage

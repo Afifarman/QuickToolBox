@@ -1,0 +1,10 @@
+[project]
+name = "quicktoolbox-adk-agent"
+version = "0.1.0"
+description = "A first read-only Google ADK agent for QuickToolBox"
+requires-python = ">=3.11"
+dependencies = ["google-adk"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
