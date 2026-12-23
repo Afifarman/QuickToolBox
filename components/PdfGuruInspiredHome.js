@@ -9,7 +9,6 @@ const tools = [
   { name: "Password Generator", description: "Generate strong, random passwords locally.", href: "/password-generator", category: "ICT & Computer", icon: "🔐", tags: "password generator secure random computer" },
   { name: "QR Code Generator", description: "Create QR codes for text, URLs and more.", href: "/qr-code", category: "ICT & Computer", icon: "⬛", tags: "qr code generator barcode computer" },
   { name: "JSON Formatter", description: "Format, validate and minify JSON.", href: "/json-formatter", category: "ICT & Computer", icon: "{ }", tags: "json formatter validator pretty print programming computer" },
-  { name: "AI Assistant", description: "Ask questions, draft, explain and summarize.", href: "/ai", category: "AI & Writing", icon: "✦", tags: "chat write summarize explain ai" },
   { name: "AI Platform", description: "Explore the available AI workspace and tools.", href: "/ai-platform", category: "AI & Writing", icon: "✧", tags: "ai platform models tools" },
   { name: "AI Photo Editor", description: "Open image editing workflows and supported actions.", href: "/ai-photo-editor", category: "Image Tools", icon: "◈", tags: "image photo edit ai" },
   { name: "Photo Studio", description: "Prepare passport photos and image layouts.", href: "/photo-studio", category: "Image Tools", icon: "▧", tags: "photo passport id image" },
