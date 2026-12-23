@@ -3,12 +3,56 @@ import { LISTED_STUDENT_TOOLS } from '../../lib/student-tools';
 import { buildMetadata } from '../../lib/metadata';
 
 export const metadata = buildMetadata({
-  title: 'Free Student Tools & AI Study Assistant',
+  title: 'Free Student Tools, AI Study Assistant & Bangla Tools',
   description:
-    'Plan study time, run grade and GPA calculations, format citations and organize notes with 17 free browser-based student tools. Open the AI Study Assistant for AI-powered study help.',
+    'Use 17 free browser-based student tools plus Bangla Unicode, Bijoy, Avro conversion and typing tools. Open the AI Study Assistant for study help.',
   path: '/student-tools',
-  keywords: ['student tools', 'AI study assistant', 'grade calculator', 'gpa calculator', 'study planner', 'free study tools'],
+  keywords: [
+    'student tools',
+    'AI study assistant',
+    'grade calculator',
+    'gpa calculator',
+    'study planner',
+    'Unicode Bijoy converter',
+    'Avro Bijoy converter',
+    'Bangla typing test',
+    'Bangla typing tools',
+    'free study tools',
+  ],
 });
+
+const BANGLA_TOOLS = [
+  {
+    icon: '🔤',
+    title: 'Unicode ⇄ Bijoy Converter',
+    card: 'Convert Bengali text between Unicode (Avro/Web) and Bijoy (SutonnyMJ/ANSI).',
+    href: 'https://students.bd/unicode-bijoy-converter',
+  },
+  {
+    icon: '🔁',
+    title: 'Bijoy to Avro Converter',
+    card: 'Convert Bijoy / SutonnyMJ text into readable Unicode Bengali.',
+    href: 'https://students.bd/bijoy-to-avro-converter',
+  },
+  {
+    icon: '⌨️',
+    title: 'Avro to Bijoy Converter',
+    card: 'Convert Unicode Bengali text into Bijoy / SutonnyMJ format.',
+    href: 'https://students.bd/avro-to-bijoy-converter',
+  },
+  {
+    icon: '⏱️',
+    title: 'Bangla Typing Speed Test',
+    card: 'Measure Bangla typing speed (WPM) and accuracy.',
+    href: 'https://students.bd/bangla-typing-test',
+  },
+  {
+    icon: '📝',
+    title: 'Bangla Typing & Spell Checker',
+    card: 'Type Bangla with Avro / Unijoy and check spelling.',
+    href: 'https://students.bd/bangla-typing-and-spell-checker',
+  },
+];
 
 export default function StudentToolsPage() {
   return (
@@ -42,6 +86,22 @@ export default function StudentToolsPage() {
             </div>
             <strong aria-hidden="true">↗</strong>
           </a>
+          {BANGLA_TOOLS.map(({ icon, title, card, href }) => (
+            <a
+              className="qt-student-directory-card"
+              href={href}
+              key={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i aria-hidden="true">{icon}</i>
+              <div>
+                <h3>{title}</h3>
+                <p>{card}</p>
+              </div>
+              <strong aria-hidden="true">↗</strong>
+            </a>
+          ))}
         </div>
       </main>
       <footer>
