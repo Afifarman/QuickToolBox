@@ -23,7 +23,6 @@ export default function SiteHeader() {
           const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
           return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={active ? 'is-active' : ''}>{label}</Link>;
         })}
-        <Link className="qt-site-register" href="/ai">Open AI <span aria-hidden="true">→</span></Link>
       </nav>
     </header>
   );
