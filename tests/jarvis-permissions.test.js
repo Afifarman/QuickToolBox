@@ -49,3 +49,19 @@ test('parses explicit profile update and requires a record ID for delete', () =>
   assert.match(parseJarvisActionCommand('delete saved item').error,/record ID/);
   assert.equal(parseJarvisActionCommand('delete saved item '+uuid).type,'delete');
 });
+
+
+test('does not offer deleted AI routes as approved JARVIS tools', () => {
+  for (const target of ['/ai','/ai/local']) {
+    assert.equal(normalizeJarvisAction({type:'tool',target,summary:'Open removed page'}).allowed, false);
+  }
+});
+
+test('resolves the Vercel-prefixed server key without accepting public keys', async () => {
+  const { getJarvisServiceRoleKey } = await import('../lib/jarvis-permissions.js');
+  const valid = 'server-role-key-with-at-least-twenty-chars';
+  assert.equal(getJarvisServiceRoleKey({SUPABASE_TEAL_PRISM_SUPABASE_SERVICE_ROLE_KEY:valid}), valid);
+  assert.equal(getJarvisServiceRoleKey({SUPABASE_SERVICE_ROLE_KEY:valid,SUPABASE_TEAL_PRISM_SUPABASE_SERVICE_ROLE_KEY:'other-server-key-with-enough-length'}), valid);
+  assert.equal(getJarvisServiceRoleKey({NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY:valid}), null);
+  assert.equal(getJarvisServiceRoleKey({SUPABASE_TEAL_PRISM_SUPABASE_SERVICE_ROLE_KEY:'short'}), null);
+});

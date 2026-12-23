@@ -12,8 +12,6 @@ const TOOLS = [
   { title:'AI Photo Editor', detail:'AI image editing', href:'/ai-photo-editor', icon:'🖼️', words:['ai photo editor','photo editor','ছবি এডিট'] },
   { title:'AI Platform', detail:'AI capabilities', href:'/ai-platform', icon:'✨', words:['ai platform','এআই প্ল্যাটফর্ম'] },
   { title:'AI Prompts', detail:'Prompt library', href:'/ai-prompts', icon:'💡', words:['ai prompts','prompts','প্রম্পট'] },
-  { title:'AI Assistant', detail:'QuickToolBox AI chat', href:'/ai', icon:'💬', words:['ai assistant','classic ai','chat','এআই','চ্যাট'] },
-  { title:'Free Local AI', detail:'Browser-based local AI', href:'/ai/local', icon:'🧠', words:['local ai','offline ai','লোকাল এআই'] },
   { title:'CV Maker', detail:'Create a CV', href:'/cv-maker', icon:'📄', words:['cv maker','resume','সিভি'] },
   { title:'Dashboard', detail:'Toolbox overview', href:'/dashboard', icon:'📊', words:['dashboard','ড্যাশবোর্ড'] },
   { title:'Favorites', detail:'Favorite tools', href:'/favorites', icon:'⭐', words:['favorites','প্রিয়'] },
