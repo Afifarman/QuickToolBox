@@ -58,6 +58,12 @@ const BANGLA_TOOLS = [
     card: 'Open the students.bd result checker to find student examination results.',
     href: 'https://students.bd/result-checker',
   },
+  {
+    icon: '🌾',
+    title: 'Acre to Bigha Converter',
+    card: 'Convert land area from acres to bigha using the students.bd land converter.',
+    href: 'https://students.bd/bn/calculator/land-converter/acre-to-bigha',
+  },
 ];
 
 export default function StudentToolsPage() {
