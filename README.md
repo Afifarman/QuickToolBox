@@ -1,78 +1,169 @@
-# QuickToolBox Production
+# QuickToolBox
 
-## Deploy
-1. Extract this ZIP.
-2. Upload the contents to a new GitHub repository.
-3. In Vercel, import that repository.
-4. Framework preset: Next.js.
-5. Build command: `npm run build`.
-6. Deploy.
+<p align="center">
+  <strong>One workspace. Everyday tools, made simple.</strong><br />
+  A free-first collection of web utilities for students, creators, and everyday tasks.
+</p>
 
-Set these Vercel environment variables (Production + Preview):
+<p align="center">
+  <a href="https://quicktoolbox-bd.vercel.app"><strong>🌐 Live Website</strong></a>
+  ·
+  <a href="https://github.com/Afifarman/QuickToolBox/issues">Report an issue</a>
+  ·
+  <a href="https://github.com/Afifarman/QuickToolBox/pulls">Contribute</a>
+</p>
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
-- `NEXT_PUBLIC_SITE_URL` — **optional**. The canonical public domain, e.g. `https://your-domain.com`.
+<p align="center">
+  <img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-QuickToolBox-181717?logo=github" />
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-App-black?logo=next.js" />
+  <img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" />
+</p>
 
-`NEXT_PUBLIC_SITE_URL` is the single source of truth for canonical tags, Open Graph URLs, `robots.txt` and `sitemap.xml` (see `lib/site-config.js`). When it is not set, the app derives the domain from the deployment itself, in this order:
+---
 
-1. `VERCEL_PROJECT_PRODUCTION_URL` — the production domain of the Vercel project (its custom domain, or its `<project>.vercel.app` alias)
-2. `VERCEL_URL` — the URL of the current deployment
-3. `https://quicktoolbox-bd.vercel.app` — last-resort fallback
+## ✨ About
 
-So leaving it unset is safe: the generated URLs always match the host that actually serves the site.
+**QuickToolBox** brings useful browser-based tools together in one place. The project is built with Next.js and is designed to make common tasks easier without requiring users to install desktop software.
 
-### ⚠️ `quick-tool-box-vercel.app` does not exist
+- 🧮 **Calculators** — everyday, date, percentage, and student-focused calculations.
+- 📄 **PDF & document utilities** — tools for common document workflows.
+- 🖼️ **Image utilities** — browser-based image tasks and conversion tools.
+- 🔄 **Converters** — useful text, file, and unit conversion workflows.
+- 🤖 **AI experiences** — AI Assistant and experimental voice-assistant experiences, subject to provider and browser availability.
+- 🎓 **Student tools** — tools and resources for learning and study workflows.
 
-`quick-tool-box-vercel.app` and `www.quick-tool-box-vercel.app` are **not registered** — DNS answers with NXDOMAIN, so browsers show "site can't be reached". The domain must never be used as the site URL, and `lib/site-config.js` rejects it even if it is passed through the environment.
+> Features evolve over time. Check the live website and the individual tool page for current availability. Experimental AI features may require a supported browser or an available AI provider.
 
-If a custom domain is wanted, first register it and point it at the Vercel project (Vercel → Project → Settings → Domains → Add, then create the DNS records Vercel shows), and only afterwards set `NEXT_PUBLIC_SITE_URL` to it. Live hosts today:
+## 🚀 Live Project
 
-- `https://quicktoolbox-bd.vercel.app` (configured production canonical URL)
-- `https://quick-tool-box-gamma.vercel.app` (older project, still serving; confirm before using for auth)
+| Environment | URL |
+| --- | --- |
+| Production | [quicktoolbox-bd.vercel.app](https://quicktoolbox-bd.vercel.app) |
+| Source code | [GitHub repository](https://github.com/Afifarman/QuickToolBox) |
 
-Optional AI provider keys. The `/ai` assistant always returns an answer. If one of these is set, that cloud model is used first:
+The production website uses **quicktoolbox-bd.vercel.app** as its canonical public domain. Do not use the unregistered `quick-tool-box-vercel.app` domain.
 
-- `OPENAI_API_KEY`
-- `GROQ_API_KEY`
-- `GEMINI_API_KEY`
-- `OPENROUTER_API_KEY`
+## 🧰 Tech Stack
 
-## Google login (production)
+- **Framework:** Next.js
+- **Language:** JavaScript
+- **Styling:** CSS
+- **Deployment:** Vercel
+- **Authentication / data services:** Supabase (where configured)
 
-Google OAuth only works if the **app callback URL** is on the Supabase Redirect URLs allowlist. The app always sends users back to `/auth/callback` with **no extra query string**, so the allowlist can match exactly.
+## 💻 Run Locally
 
-In [Supabase Dashboard → Authentication → URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration):
+### Requirements
 
-1. Set **Site URL** to the live production host:
-   `https://quick-tool-box-gfr1.vercel.app`
-2. Add these **Redirect URLs**:
-   - `https://quick-tool-box-gfr1.vercel.app/auth/callback`
-   - `https://quick-tool-box-gfr1.vercel.app/reset-password`
-   - `https://quick-tool-box-gamma.vercel.app/auth/callback`
-   - `https://quick-tool-box-gamma.vercel.app/reset-password`
-   - `https://*-armanarif852-2879s-projects.vercel.app/**`
-   - `http://localhost:3000/auth/callback`
-   - `http://localhost:3000/reset-password`
-   - your custom domain's `/auth/callback` and `/reset-password`, once that domain is registered and live
+- Node.js **22.x** recommended
+- npm
+- Git
 
-In [Authentication → Providers → Google](https://supabase.com/dashboard/project/_/auth/providers?provider=Google):
+### 1. Clone the repository
 
-1. Enable Google.
-2. Paste the Google Cloud OAuth Client ID and Client Secret.
+```bash
+git clone https://github.com/Afifarman/QuickToolBox.git
+cd QuickToolBox
+```
 
-In Google Cloud → Auth Platform → Clients (Web application):
+### 2. Install dependencies
 
-- Authorized JavaScript origins: `https://quick-tool-box-gfr1.vercel.app`, `https://quick-tool-box-gamma.vercel.app` (and your custom domain once it is live)
-- Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` (copy this from the Supabase Google provider page)
+```bash
+npm install
+```
 
-Without the production `/auth/callback` URL on the Supabase allowlist, Google login silently falls back to Site URL or fails with a redirect error.
+### 3. Configure environment variables
 
-## Included
-Age Calculator, Date Calculator, Currency Converter, Unit Converter, PDF Tools, Word Counter, Password Generator, QR Code Generator, Image Compressor, Percentage Calculator.
+Create a local `.env.local` file when you need the related integrations:
 
-## Production deployment
-Latest production source is the `main` branch. This line intentionally triggers the connected Vercel deployment after production source fixes.
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-## Production sync
-Production deployment must match the latest `main` commit before release verification.
+Use the Supabase project URL and public client key from your own Supabase project. Never commit secrets, service-role keys, OAuth client secrets, or private API keys.
+
+Optional AI provider credentials may be configured locally if you have access to a provider. Do not add paid credentials unless you intentionally choose to use a paid service.
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 5. Create a production build locally
+
+```bash
+npm run build
+npm start
+```
+
+## ☁️ Deploy with Vercel
+
+1. Import this GitHub repository into [Vercel](https://vercel.com/).
+2. Select **Next.js** as the framework preset.
+3. Use `npm run build` as the build command.
+4. Configure the required environment variables for the features you enable.
+5. Deploy a Preview first, verify it, and then promote a reviewed change to Production.
+
+Recommended public environment configuration:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase client key |
+| `NEXT_PUBLIC_SITE_URL` | Optional canonical site URL; production is `https://quicktoolbox-bd.vercel.app` |
+
+Do not put private credentials in variables prefixed with `NEXT_PUBLIC_`.
+
+## 🔐 Google Sign-In Configuration
+
+If Google sign-in is enabled, configure the OAuth redirect URLs to match the active production domain and the Supabase project used by this application.
+
+- **Production app callback:** `https://quicktoolbox-bd.vercel.app/auth/callback`
+- **Production password reset:** `https://quicktoolbox-bd.vercel.app/reset-password`
+- **Supabase Auth callback:** `https://cfwjmfaqtsuffemcltyd.supabase.co/auth/v1/callback`
+
+Add the app callback and password-reset URLs to the Supabase project's **Authentication → URL Configuration → Redirect URLs**. In Google Cloud, use the Supabase Auth callback shown in the Supabase Google provider settings as the authorized redirect URI.
+
+For Preview deployments, add only the exact Preview URL patterns you intend to support. Never copy credentials into this README or commit them to Git.
+
+## 🧪 Quality & Testing
+
+Before opening a pull request:
+
+- Run `npm run build`.
+- Run the repository's available test and lint scripts (check `package.json` for the current script names).
+- Test affected pages at desktop and mobile widths.
+- Verify keyboard navigation, form validation, and error states for changed tools.
+- Confirm that environment-dependent features behave clearly when credentials are missing.
+
+Do not describe a tool as working until its main user flow has been tested.
+
+## 🤝 Contributing
+
+Contributions, bug reports, and practical suggestions are welcome.
+
+1. Open an issue describing the bug or proposed improvement.
+2. Create a focused feature branch.
+3. Make the smallest relevant change and test it.
+4. Open a pull request with a clear summary and test evidence.
+
+Please avoid committing secrets, generated build output, or unrelated changes.
+
+## 🔒 Security
+
+Please do not report security vulnerabilities in public issues. Review the repository's [Security Policy](https://github.com/Afifarman/QuickToolBox/security/policy) for the appropriate reporting process.
+
+## 📄 License
+
+This project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+  Built to make everyday digital tasks a little easier.
+</p>
