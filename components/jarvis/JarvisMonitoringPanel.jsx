@@ -1,49 +1,69 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export default function JarvisMonitoringPanel({ language = 'bn' }) {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const requestRef = useRef(null);
   const isBn = language === 'bn';
 
   const refresh = useCallback(async () => {
+    if (requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setRefreshing(true);
     try {
-      const response = await fetch('/api/jarvis/monitor', { cache: 'no-store' });
+      const response = await fetch('/api/jarvis/monitor', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Monitoring request failed');
       setReport(data);
       setError('');
     } catch (err) {
-      setError(err?.message || 'Monitoring is temporarily unavailable.');
+      if (err?.name !== 'AbortError') {
+        setError(err?.message || 'Monitoring is temporarily unavailable.');
+      }
     } finally {
-      setLoading(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     refresh();
     const interval = window.setInterval(refresh, 60000);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+      requestRef.current?.abort();
+    };
   }, [refresh]);
 
   const statusText = loading
     ? (isBn ? 'পরীক্ষা চলছে' : 'Checking')
-    : report?.status === 'healthy'
-      ? (isBn ? 'সব ঠিক আছে' : 'All systems operational')
-      : (isBn ? 'সমস্যা পাওয়া গেছে' : 'Issues detected');
+    : error && !report
+      ? (isBn ? 'Monitoring পাওয়া যাচ্ছে না' : 'Monitoring unavailable')
+      : report?.status === 'healthy'
+        ? (isBn ? 'সব ঠিক আছে' : 'All systems operational')
+        : (isBn ? 'সমস্যা পাওয়া গেছে' : 'Issues detected');
 
   return (
     <section className="jarvis-monitor" aria-labelledby="jarvis-monitor-title">
       <div className="jarvis-monitor-heading">
         <div>
           <span className="jarvis-eyebrow">AUTOMATED WEBSITE MONITOR</span>
-          <h2 id="jarvis-monitor-title">{isBn ? 'Website Health Monitoring' : 'Website Health Monitoring'}</h2>
-          <p>{isBn ? 'সাইটের গুরুত্বপূর্ণ পেজগুলো প্রতি ৬০ সেকেন্ডে পরীক্ষা হয়।' : 'Key website pages are checked every 60 seconds while this dashboard is open.'}</p>
+          <h2 id="jarvis-monitor-title">Website Health Monitoring</h2>
+          <p>{isBn ? 'এই Preview বা Production deployment-এর গুরুত্বপূর্ণ পেজগুলো প্রতি ৬০ সেকেন্ডে পরীক্ষা হয়।' : 'Key pages on this deployment are checked every 60 seconds while this dashboard is open.'}</p>
         </div>
-        <button type="button" onClick={refresh} disabled={loading} className="jarvis-monitor-refresh">
-          ↻ {isBn ? 'এখনই পরীক্ষা' : 'Check now'}
+        <button type="button" onClick={refresh} disabled={refreshing} className="jarvis-monitor-refresh">
+          ↻ {refreshing ? (isBn ? 'পরীক্ষা চলছে' : 'Checking') : (isBn ? 'এখনই পরীক্ষা' : 'Check now')}
         </button>
       </div>
 

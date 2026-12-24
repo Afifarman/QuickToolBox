@@ -2,20 +2,35 @@ name: JARVIS Website Monitoring
 
 on:
   push:
-    branches: [feat/jarvis-website-monitoring]
+    branches:
+      - main
+      - fix/jarvis-monitoring-preview-safe
+  pull_request:
+    paths:
+      - '.github/scripts/jarvis-monitor.mjs'
+      - '.github/workflows/jarvis-website-monitor.yml'
+      - 'app/api/jarvis/monitor/**'
+      - 'components/jarvis/JarvisMonitoringPanel.jsx'
+      - 'lib/jarvis-monitoring.js'
+      - 'tests/jarvis-monitoring.test.mjs'
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
+    inputs:
+      site_url:
+        description: 'Exact Preview deployment URL to monitor (required for manual runs)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: jarvis-website-monitor
+  group: jarvis-website-monitor-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  validate:
     name: Validate JARVIS monitoring integration
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -29,11 +44,14 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Run monitoring unit tests
+        run: npm test
       - name: Build application
         run: npm run build
 
   monitor:
-    name: Check public website health
+    name: Check website health
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.site_url != '')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,9 +61,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Monitor QuickToolBox routes
+          cache: npm
+      - name: Monitor requested deployment
         env:
-          SITE_URL: https://quicktoolbox-bd.vercel.app
+          SITE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.site_url || 'https://quicktoolbox-bd.vercel.app' }}
         run: node .github/scripts/jarvis-monitor.mjs
       - name: Save monitoring report
         if: always()
