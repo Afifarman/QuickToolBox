@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { SUPABASE_URL } from '../../../../lib/supabase/config';
 import { createClient } from '../../../../lib/supabase/server';
 import { fingerprintJarvisAction, normalizeJarvisAction, verifyJarvisApproval, getJarvisServiceRoleKey } from '../../../../lib/jarvis-permissions';
+import { consumeJarvisApprovalTicket } from '../../../../lib/jarvis-ticket-store';
 
 export const runtime = 'nodejs';
 
@@ -14,17 +15,6 @@ function serviceHeaders() {
   return key ? { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' } : null;
 }
 
-async function consumeTicket(id, userId, headers) {
-  const now = new Date().toISOString();
-  const params = new URLSearchParams({ id:`eq.${id}`, user_id:`eq.${userId}`, consumed_at:'is.null', expires_at:`gt.${now}` });
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/jarvis_approval_tickets?${params}`, {
-    method:'PATCH', headers:{ ...headers, Prefer:'return=representation' },
-    body:JSON.stringify({ consumed_at:now }), cache:'no-store',
-  });
-  if (!response.ok) return false;
-  const rows = await response.json().catch(()=>[]);
-  return Array.isArray(rows) && rows.length === 1;
-}
 
 export async function POST(request) {
   const origin = request.headers.get('origin');
@@ -50,7 +40,7 @@ export async function POST(request) {
   if (!payload || payload.sub !== user.id || payload.fp !== fingerprintJarvisAction(action)) return fail('Ticket is invalid, expired, or bound to another action.', 403);
 
   // Consume before the side effect. Any failure after this point requires a fresh approval.
-  const consumed = await consumeTicket(payload.id, user.id, headers).catch(()=>false);
+  const consumed = await consumeJarvisApprovalTicket({ id:payload.id, userId:user.id, headers, supabaseUrl:SUPABASE_URL }).catch(()=>false);
   if (!consumed) return fail('Ticket was already used or expired.', 409);
 
   if (action.type === 'update' && action.resource === 'profile') {
