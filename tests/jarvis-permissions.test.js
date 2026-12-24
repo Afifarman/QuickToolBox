@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeJarvisAction, fingerprintJarvisAction, signJarvisApproval, verifyJarvisApproval, parseJarvisActionCommand } from '../lib/jarvis-permissions.js';
+import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../lib/jarvis-local-records.js';
 
 const uuid = '123e4567-e89b-42d3-a456-426614174000';
 const secret = 'test-secret-that-is-at-least-32-characters-long';
@@ -78,4 +79,57 @@ test('supports exact slug IDs for browser-local favorite and history deletion', 
   assert.equal(normalizeJarvisAction({type:'delete',resource:'history',recordId:'student-tools',summary:'Delete history'}).allowed,true);
   assert.equal(normalizeJarvisAction({type:'delete',resource:'favorite',recordId:'../../settings',summary:'Delete'}).allowed,false);
   assert.equal(parseJarvisActionCommand('delete favorite unit-converter').recordId,'unit-converter');
+});
+
+
+test('lists saved items with stable UUIDs and removes only the requested saved record', () => {
+  let sequence = 0;
+  const rows = [{ title:'First' }, { title:'Second', id:uuid }];
+  const identified = ensureJarvisLocalRecordIds('saved_item', rows, () => {
+    sequence += 1;
+    return '123e4567-e89b-42d3-a456-42661417400' + sequence;
+  });
+  assert.equal(identified.length, 2);
+  assert.match(identified[0].id, /^[0-9a-f-]{36}$/i);
+  assert.equal(identified[1].id, uuid);
+  const removed = removeJarvisLocalRecord('saved_item', identified, uuid);
+  assert.equal(removed.removed, true);
+  assert.deepEqual(removed.records.map(item => item.title), ['First']);
+  assert.equal(removeJarvisLocalRecord('saved_item', removed.records, uuid).removed, false);
+});
+
+test('lists history entries with stable IDs and deletes by exact ID', () => {
+  const rows = [{ slug:'student-tools', title:'Student Tools' }, { slug:'json-formatter', id:uuid }];
+  const identified = ensureJarvisLocalRecordIds('history', rows, () => uuid);
+  assert.deepEqual(identified.map(item => item.id), [uuid, uuid]);
+  const removed = removeJarvisLocalRecord('history', identified, uuid);
+  assert.equal(removed.removed, true);
+  assert.equal(removed.records.length, 1);
+  assert.equal(removed.records[0].slug, 'json-formatter');
+});
+
+test('deletes an exact favorite slug and preserves unrelated favorites', () => {
+  const rows = ['unit-converter', 'json-formatter', 'password-generator'];
+  const removed = removeJarvisLocalRecord('favorite', rows, 'json-formatter');
+  assert.deepEqual(removed, { removed:true, records:['unit-converter', 'password-generator'] });
+  assert.equal(removeJarvisLocalRecord('favorite', removed.records, 'json-formatter').removed, false);
+});
+
+test('rejects unknown collections and malformed local record lists without deleting data', () => {
+  const rows = [{ id:uuid }];
+  assert.equal(removeJarvisLocalRecord('users', rows, uuid).removed, false);
+  assert.deepEqual(ensureJarvisLocalRecordIds('history', null), []);
+  assert.deepEqual(JARVIS_LOCAL_STORAGE_KEYS, {
+    favorite:'qtb_favorites', saved_item:'qtb_saved', history:'qtb_history',
+  });
+});
+
+test('approval ticket is bound to its subject and action fingerprint', () => {
+  const now = Date.now();
+  const payload = { id:uuid, sub:'user-a', fp:'action-a', iat:now, exp:now+60_000 };
+  const token = signJarvisApproval(payload, secret);
+  assert.equal(verifyJarvisApproval(token, secret, now+1).sub, 'user-a');
+  assert.equal(verifyJarvisApproval(token, secret, now+1).fp, 'action-a');
+  assert.equal(verifyJarvisApproval(token, secret, now+1).sub === 'user-b', false);
+  assert.equal(verifyJarvisApproval(token, secret, now+1).fp === 'action-b', false);
 });
