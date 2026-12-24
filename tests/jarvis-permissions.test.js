@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeJarvisAction, fingerprintJarvisAction, signJarvisApproval, verifyJarvisApproval, parseJarvisActionCommand } from '../lib/jarvis-permissions.js';
 import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../lib/jarvis-local-records.js';
+import { consumeJarvisApprovalTicket } from '../lib/jarvis-ticket-store.js';
 
 const uuid = '123e4567-e89b-42d3-a456-426614174000';
 const secret = 'test-secret-that-is-at-least-32-characters-long';
@@ -132,4 +133,45 @@ test('approval ticket is bound to its subject and action fingerprint', () => {
   assert.equal(verifyJarvisApproval(token, secret, now+1).fp, 'action-a');
   assert.equal(verifyJarvisApproval(token, secret, now+1).sub === 'user-b', false);
   assert.equal(verifyJarvisApproval(token, secret, now+1).fp === 'action-b', false);
+});
+
+
+test('approval ticket can be consumed only once, including concurrent replay attempts', async () => {
+  let consumed = false;
+  const now = new Date('2026-12-24T10:00:00.000Z');
+  const fetchImpl = async (url, options) => {
+    assert.equal(options.method, 'PATCH');
+    const query = new URL(url).searchParams;
+    assert.equal(query.get('id'), `eq.${uuid}`);
+    assert.equal(query.get('user_id'), 'eq.user-a');
+    assert.equal(query.get('consumed_at'), 'is.null');
+    assert.equal(query.get('expires_at'), `gt.${now.toISOString()}`);
+    if (consumed) return new Response('[]', { status:200 });
+    consumed = true;
+    return new Response(JSON.stringify([{ id:uuid }]), { status:200 });
+  };
+  const args = {
+    id:uuid, userId:'user-a', headers:{ apikey:'test', Authorization:'Bearer test' },
+    supabaseUrl:'https://example.supabase.co', fetchImpl, now,
+  };
+  const results = await Promise.all([
+    consumeJarvisApprovalTicket(args),
+    consumeJarvisApprovalTicket(args),
+  ]);
+  assert.equal(results.filter(Boolean).length, 1);
+});
+
+test('expired approval tickets are rejected by the database consume predicate', async () => {
+  const now = new Date('2026-12-24T10:00:00.000Z');
+  let requestedExpiry = '';
+  const result = await consumeJarvisApprovalTicket({
+    id:uuid, userId:'user-a', headers:{ apikey:'test' },
+    supabaseUrl:'https://example.supabase.co', now,
+    fetchImpl:async url => {
+      requestedExpiry = new URL(url).searchParams.get('expires_at');
+      return new Response('[]', { status:200 });
+    },
+  });
+  assert.equal(result, false);
+  assert.equal(requestedExpiry, `gt.${now.toISOString()}`);
 });
