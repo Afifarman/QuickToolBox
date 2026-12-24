@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import './jarvis.css';
@@ -36,10 +36,24 @@ export default function JarvisPage() {
   const [messages,setMessages] = useState([]);
   const [busy,setBusy] = useState(false);
   const [voice,setVoice] = useState(true);
+  const [listening,setListening] = useState(false);
+  const [voiceSupported,setVoiceSupported] = useState(false);
   const [pending,setPending] = useState(null);
   const [error,setError] = useState('');
   const inputRef = useRef(null);
+  const recognitionRef = useRef(null);
   const tools = useMemo(() => TOOLS, []);
+  const copy = lang === 'bn';
+  const status = listening ? (copy ? 'আপনার কথা শুনছি' : 'Listening to you') : busy ? (copy ? 'ভাবছি…' : 'Thinking…') : (copy ? 'সিস্টেম প্রস্তুত' : 'System ready');
+
+  useEffect(() => {
+    setVoiceSupported(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
+    return () => {
+      recognitionRef.current?.stop?.();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    };
+  }, []);
+
   const speak = useCallback((value) => {
     if (!voice || typeof window === 'undefined' || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
@@ -47,12 +61,13 @@ export default function JarvisPage() {
     utterance.lang = /[\u0980-\u09FF]/.test(value) ? 'bn-BD' : 'en-US';
     window.speechSynthesis.speak(utterance);
   },[voice]);
+
   const requestOpen = useCallback((tool) => setPending({type:'tool',target:tool.href,summary:'Open ' + tool.title,details:tool.detail}),[]);
   const approve = useCallback(async (action) => {
     const normalized = normalizeJarvisAction(action);
-    if (!normalized.allowed) { setError('এই Action অনুমোদিত নয়।'); return; }
+    if (!normalized.allowed) { setError(copy ? 'এই Action অনুমোদিত নয়।' : 'This action is not allowed.'); return; }
     if (action.type === 'tool') {
-      if (!ALLOWED_JARVIS_TOOLS.has(action.target) || !TOOLS.some(tool => tool.href === action.target)) { setError('এই Tool route অনুমোদিত নয়।'); return; }
+      if (!ALLOWED_JARVIS_TOOLS.has(action.target) || !TOOLS.some(tool => tool.href === action.target)) { setError(copy ? 'এই Tool route অনুমোদিত নয়।' : 'This tool route is not allowed.'); return; }
       setPending(null);
       window.location.assign(action.target);
       return;
@@ -65,9 +80,9 @@ export default function JarvisPage() {
       const consumed = await consume.json().catch(()=>({}));
       if (!consume.ok || !consumed.authorized) throw new Error(consumed.error || 'Approval Ticket যাচাই হয়নি।');
       setPending(null);
-      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:'Approval Ticket সফলভাবে একবার ব্যবহার করে শেষ করা হয়েছে। তবে এই Preview সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।'}));
+      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:copy ? 'Approval Ticket একবার ব্যবহার করে যাচাই করা হয়েছে। এই সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।' : 'The approval ticket was verified and consumed once. Update/Delete executors are not enabled in this version; no data was changed or deleted.'}));
     } catch (e) { setError(e && e.message ? e.message : 'Permission verification failed.'); }
-  },[]);
+  },[copy]);
 
   async function send(value) {
     const text = String(value === undefined ? draft : value).trim();
@@ -81,7 +96,7 @@ export default function JarvisPage() {
     if (requestedAction && requestedAction.error) { setError(requestedAction.error); return; }
     if (requestedAction) {
       const checked = normalizeJarvisAction(requestedAction);
-      if (!checked.allowed) { setError('এই Update/Delete অনুরোধটি অনুমোদিত নয়।'); return; }
+      if (!checked.allowed) { setError(copy ? 'এই Update/Delete অনুরোধটি অনুমোদিত নয়।' : 'This Update/Delete request is not allowed.'); return; }
       setPending(checked.action);
       return;
     }
@@ -95,7 +110,7 @@ export default function JarvisPage() {
       const prompt = 'You are JARVIS inside QuickToolBox. Reply in the same language, Bangla or English. You may explain these site pages: ' + tools.map(x=>x.title).join(', ') + '. You may only navigate after the user explicitly asks and approves the permission dialog. Never claim to change, delete, upload, convert or submit data. Never control the PC, external browser, files, accounts or external services. Conversation: ' + history.map(x=>x.role+': '+x.content).join('\n') + '\nJARVIS:';
       const response = await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
       const data = await response.json().catch(()=>({}));
-      if (!response.ok || !data.text || !data.source || data.source === 'local') throw new Error(data.error || 'AI service unavailable.');
+      if (!response.ok || !data.text || !data.source || data.source === 'local') throw new Error(data.error || (copy ? 'AI service পাওয়া যাচ্ছে না।' : 'AI service unavailable.'));
       setMessages(current=>current.concat({id:makeId(),role:'assistant',content:data.text}));
       speak(data.text);
     } catch(e) { setError(e && e.message ? e.message : 'AI service unavailable.'); }
@@ -103,28 +118,55 @@ export default function JarvisPage() {
   }
 
   function startVoice() {
+    if (listening) { recognitionRef.current?.stop?.(); setListening(false); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) { setError('এই ব্রাউজারে Speech Recognition সমর্থিত নয়।'); return; }
+    if (!Recognition) { setError(copy ? 'এই ব্রাউজারে Voice Input সমর্থিত নয়। Chrome বা Edge ব্যবহার করুন।' : 'Voice input is not supported in this browser. Try Chrome or Edge.'); return; }
     const recognition = new Recognition();
-    recognition.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
-    recognition.interimResults = false;
-    recognition.onresult = event => { const spoken = event.results && event.results[0] && event.results[0][0].transcript; if (spoken) send(spoken); };
-    recognition.onerror = event => setError('Speech error: ' + event.error);
-    recognition.start();
+    recognitionRef.current = recognition;
+    recognition.lang = copy ? 'bn-BD' : 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = () => { setListening(true); setError(''); };
+    recognition.onresult = event => {
+      const spoken = Array.from(event.results || []).map(result => result[0]?.transcript || '').join(' ').trim();
+      if (spoken && event.results[event.results.length - 1].isFinal) send(spoken);
+    };
+    recognition.onerror = event => { setListening(false); if (event.error !== 'aborted' && event.error !== 'no-speech') setError('Speech error: ' + event.error); };
+    recognition.onend = () => setListening(false);
+    try { recognition.start(); } catch { setListening(false); setError(copy ? 'মাইক্রোফোন চালু করা যায়নি।' : 'Could not start microphone.'); }
   }
 
+  const suggestions = copy ? ['JSON Formatter খোলো','Student Tools দেখাও','তুমি কী করতে পারো?'] : ['Open JSON Formatter','Show Student Tools','What can you do?'];
+
   return <main className="jarvis-page">
-    <header className="jarvis-header"><Link href="/" className="jarvis-brand"><span className="jarvis-brand-mark">Q</span><span>QuickToolBox <b>JARVIS</b></span></Link><label className="jarvis-language">ভাষা <select value={lang} onChange={e=>setLang(e.target.value)}><option value="bn">বাংলা</option><option value="en">English</option></select></label></header>
-    <section className="jarvis-layout"><div className="jarvis-main-panel">
-      <div className="jarvis-heading"><span className="jarvis-eyebrow">QUICKTOOLBOX CONTROL CENTER</span><h1>JARVIS Site Control</h1><p>{lang==='bn'?'QuickToolBox-এর Tool ও Feature খুঁজে খুলতে বাংলায় বা ইংরেজিতে বলুন।':'Find and open QuickToolBox tools and features in Bangla or English.'}</p></div>
-      <div className="jarvis-chat-panel"><div className="jarvis-chat-title"><span>Conversation</span><button type="button" onClick={()=>{setMessages([]);setError('');}}>Clear</button></div>
-        <div className="jarvis-messages">{messages.length===0?<div className="jarvis-welcome">✦<p>{lang==='bn'?'আমি প্রশ্নের উত্তর দিতে এবং তালিকার QuickToolBox পেজ খুলতে পারি। প্রতিটি পেজ খোলার আগে অনুমতি চাইব।':'I can answer questions and open listed QuickToolBox pages after asking permission.'}</p></div>:messages.map(m=><article className={m.role==='user'?'jarvis-message user':'jarvis-message'} key={m.id}><span className="jarvis-message-avatar">{m.role==='user'?'You':'J'}</span><div><small>{m.role==='user'?'You':'JARVIS'}</small><p>{m.content}</p></div></article>)}{busy&&<div className="jarvis-busy">Thinking…</div>}</div>
-        {error&&<div className="jarvis-error" role="alert">{error}<button type="button" onClick={()=>setError('')}>×</button></div>}
-        <form className="jarvis-composer" onSubmit={e=>{e.preventDefault();send();}}><textarea ref={inputRef} rows={2} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}} placeholder={lang==='bn'?'যেমন: JSON Formatter খোলো':'Try: open JSON formatter'}/><button type="submit" disabled={busy||!draft.trim()}>{lang==='bn'?'পাঠান':'Send'} ↑</button></form>
+    <div className="jarvis-bg-grid" aria-hidden="true" />
+    <header className="jarvis-header">
+      <Link href="/" className="jarvis-brand"><span className="jarvis-brand-mark">Q</span><span>QuickToolBox <b>JARVIS</b></span></Link>
+      <div className="jarvis-header-right"><span className="jarvis-secure"><i /> {copy ? 'সুরক্ষিত সেশন' : 'Secure session'}</span><label className="jarvis-language"><span>◉</span><select aria-label="Interface language" value={lang} onChange={e=>setLang(e.target.value)}><option value="bn">বাংলা</option><option value="en">English</option></select></label></div>
+    </header>
+
+    <section className="jarvis-hero">
+      <div className="jarvis-hero-copy"><span className="jarvis-eyebrow"><span className="jarvis-eyebrow-dot" /> QUICKTOOLBOX INTELLIGENCE</span><h1>{copy ? <>তোমার <em>AI Command</em><br/>Center</> : <>Your <em>AI Command</em><br/>Center</>}</h1><p>{copy ? 'কথা বলো, নির্দেশ দাও—QuickToolBox-এর টুল খুঁজে নাও আরও সহজে।' : 'Talk naturally, give a command, and navigate QuickToolBox with confidence.'}</p><div className="jarvis-hero-pills"><span>✦ {copy ? 'বাংলা ও English' : 'Bangla & English'}</span><span>⌁ {copy ? 'Voice Enabled' : 'Voice enabled'}</span><span>⬡ {copy ? 'Permission Protected' : 'Permission protected'}</span></div></div>
+      <div className="jarvis-core-stage" aria-label="JARVIS AI core"><div className="jarvis-orbit orbit-one"/><div className="jarvis-orbit orbit-two"/><div className="jarvis-orbit orbit-three"/><div className="jarvis-core-glow"/><div className="jarvis-core"><div className="jarvis-core-inner"><span>J</span><small>AI CORE</small></div></div><span className="jarvis-core-caption">{status}</span></div>
+    </section>
+
+    <section className="jarvis-layout">
+      <div className="jarvis-main-panel">
+        <div className="jarvis-panel-top"><div><span className="jarvis-eyebrow">LIVE ASSISTANT</span><h2>{copy ? 'JARVIS-এর সাথে কথা বলো' : 'Talk to JARVIS'}</h2></div><span className={'jarvis-status '+(listening?'is-listening':'')}><i/>{status}</span></div>
+        <div className={'jarvis-voice-visualizer '+(listening?'is-active':'')} aria-hidden="true">{Array.from({length:27},(_,i)=><span key={i} style={{'--bar':(i%7)+1}}/>)}</div>
+        <div className="jarvis-chat-panel">
+          <div className="jarvis-chat-title"><span><i/> {copy ? 'কথোপকথন' : 'Conversation'}</span><button type="button" onClick={()=>{setMessages([]);setError('');}}>{copy ? 'মুছুন' : 'Clear chat'}</button></div>
+          <div className="jarvis-messages" aria-live="polite">{messages.length===0?<div className="jarvis-welcome"><span className="jarvis-welcome-star">✦</span><strong>{copy ? 'হ্যালো! আমি JARVIS।' : 'Hello! I am JARVIS.'}</strong><p>{copy ? 'আমি QuickToolBox-এর টুল খুঁজে দিতে এবং ব্যবহার করতে সাহায্য করব। শুরু করতে নিচের একটি কমান্ড বেছে নাও।' : 'I can help you find and navigate QuickToolBox tools. Choose a command to get started.'}</p><div className="jarvis-suggestions">{suggestions.map(item=><button type="button" key={item} onClick={()=>send(item)}>{item}<span>↗</span></button>)}</div></div>:messages.map(m=><article className={m.role==='user'?'jarvis-message user':'jarvis-message'} key={m.id}><span className="jarvis-message-avatar">{m.role==='user'?'You':'J'}</span><div><small>{m.role==='user'?'You':'JARVIS'}</small><p>{m.content}</p></div></article>)}{busy&&<div className="jarvis-busy"><span/> {copy ? 'উত্তর তৈরি হচ্ছে…' : 'Preparing response…'}</div>}</div>
+          {error&&<div className="jarvis-error" role="alert">{error}<button type="button" onClick={()=>setError('')} aria-label="Dismiss error">×</button></div>}
+          <form className="jarvis-composer" onSubmit={e=>{e.preventDefault();send();}}><textarea ref={inputRef} rows={2} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}} placeholder={copy ? 'এখানে লিখুন অথবা মাইক্রোফোনে কথা বলুন…' : 'Type a message or use your microphone…'}/><button type="submit" disabled={busy||!draft.trim()} aria-label="Send message">↑</button></form>
+        </div>
+        <div className="jarvis-controls"><button className={'jarvis-mic-button '+(listening?'is-listening':'')} type="button" onClick={startVoice} disabled={busy}><span>{listening?'■':'🎙'}</span>{listening ? (copy?'শোনা বন্ধ করুন':'Stop listening') : (copy?'কথা বলুন':'Speak to JARVIS')}</button><label className="jarvis-voice-toggle"><input type="checkbox" checked={voice} onChange={e=>setVoice(e.target.checked)}/><span className="jarvis-switch"/>{copy?'Voice উত্তর':'Voice replies'}</label><span className="jarvis-mic-hint">{voiceSupported ? (copy?'মাইক্রোফোন অনুমতি প্রয়োজন':'Microphone permission required') : (copy?'এই ব্রাউজারে Voice Input নেই':'Voice input unavailable')}</span></div>
+        <p className="jarvis-privacy"><span>⬡</span> {copy ? 'Tool খোলার আগে অনুমতি নেওয়া হবে। Update/Delete executor এই সংস্করণে সক্রিয় নয়।' : 'JARVIS asks before opening tools. Update/Delete executors are not enabled in this version.'}</p>
       </div>
-      <div className="jarvis-controls"><button className="jarvis-mic-button" type="button" onClick={startVoice}>🎙️ {lang==='bn'?'শোনা শুরু':'Listen'}</button><label className="jarvis-voice-toggle"><input type="checkbox" checked={voice} onChange={e=>setVoice(e.target.checked)}/>{lang==='bn'?'ভয়েস উত্তর':'Voice replies'}</label></div>
-      <p className="jarvis-privacy">Tool, Update ও Delete-এর আগে আলাদা অনুমতি লাগবে। Update/Delete ticket যাচাই হয়; এই সংস্করণে ডেটা পরিবর্তনের executor নেই।</p>
-    </div><aside className="jarvis-tools-panel"><div className="jarvis-tools-heading"><span className="jarvis-eyebrow">SITE DIRECTORY</span><h2>QuickToolBox Tools & Features</h2><p>নির্বাচিত Tool খুলতে JARVIS-এর অনুমতি দিন।</p></div><div className="jarvis-tool-list">{tools.map(tool=><button type="button" className="jarvis-tool-card" key={tool.href} onClick={()=>requestOpen(tool)}><span className="jarvis-tool-icon">{tool.icon}</span><span className="jarvis-tool-copy"><b>{tool.title}</b><small>{tool.detail}</small></span><span className="jarvis-tool-arrow">→</span></button>)}</div></aside></section>
+
+      <aside className="jarvis-tools-panel"><div className="jarvis-tools-heading"><span className="jarvis-eyebrow">QUICK ACCESS</span><h2>{copy?'তোমার Tools':'Your tools'}</h2><p>{copy?'নির্বাচন করো, JARVIS অনুমতি চাইবে।':'Choose a tool; JARVIS will ask before opening it.'}</p></div><div className="jarvis-tool-list">{tools.map((tool,index)=><button type="button" className="jarvis-tool-card" key={tool.href} onClick={()=>requestOpen(tool)}><span className="jarvis-tool-index">{String(index+1).padStart(2,'0')}</span><span className="jarvis-tool-icon">{tool.icon}</span><span className="jarvis-tool-copy"><b>{tool.title}</b><small>{tool.detail}</small></span><span className="jarvis-tool-arrow">↗</span></button>)}</div><div className="jarvis-tool-foot"><span>✦</span>{copy?'২০টি Quick Access পেজ':'20 quick-access destinations'}</div></aside>
+    </section>
+    <footer className="jarvis-footer"><span>QUICKTOOLBOX <b>JARVIS</b></span><span>{copy?'তোমার কাজ, তোমার নিয়ন্ত্রণ।':'Your tools. Your control.'}</span></footer>
     {pending&&<JarvisPermissionGate action={pending} onApprove={approve} onCancel={()=>setPending(null)}/>}
   </main>;
 }
