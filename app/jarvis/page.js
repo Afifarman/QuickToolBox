@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
+import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../../lib/jarvis-local-records';
 import './jarvis.css';
 
 const TOOLS = [
@@ -83,15 +84,14 @@ export default function JarvisPage() {
         if (result.executed !== true || result.resource !== 'profile') throw new Error('Update executor did not confirm the profile change.');
       } else if (action.type === 'delete') {
         if (result.authorized !== true || result.executor !== 'browser_local_storage' || result.executed !== false) throw new Error('Delete authorization response was invalid.');
-        const keys = { favorite:'qtb_favorites', saved_item:'qtb_saved', history:'qtb_history' };
-        const key = keys[action.resource];
+        const key = JARVIS_LOCAL_STORAGE_KEYS[action.resource];
         if (!key) throw new Error('Unsupported local collection.');
         let rows = [];
         try { rows = JSON.parse(localStorage.getItem(key) || '[]'); } catch { rows = []; }
         if (!Array.isArray(rows)) rows = [];
-        const next = rows.filter(value => action.resource === 'favorite' ? value !== action.recordId : value?.id !== action.recordId);
-        if (next.length === rows.length) throw new Error('এই ID-র কোনো browser-local record পাওয়া যায়নি। Ticket ইতিমধ্যে ব্যবহার হয়েছে; নতুন approval নিন।');
-        localStorage.setItem(key, JSON.stringify(next));
+        const removal = removeJarvisLocalRecord(action.resource, rows, action.recordId);
+        if (!removal.removed) throw new Error('এই ID-র কোনো browser-local record পাওয়া যায়নি। Ticket ইতিমধ্যে ব্যবহার হয়েছে; নতুন approval নিন।');
+        localStorage.setItem(key, JSON.stringify(removal.records));
       }
       setPending(null);
       setMessages(current=>current.concat({id:makeId(),role:'assistant',content:action.type === 'update'
@@ -112,7 +112,7 @@ export default function JarvisPage() {
       try {
         const rows = JSON.parse(localStorage.getItem('qtb_saved') || '[]');
         const items = Array.isArray(rows) ? rows : [];
-        const identified = items.map(item => ({...item, id:item?.id || crypto.randomUUID()}));
+        const identified = ensureJarvisLocalRecordIds('saved_item', items);
         localStorage.setItem('qtb_saved', JSON.stringify(identified));
         const listing = identified.length ? identified.map(item => `• ${item.title || 'Saved result'} — ID: ${item.id}`).join('\\n') : 'কোনো Saved Item নেই।';
         setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
@@ -131,7 +131,7 @@ export default function JarvisPage() {
       try {
         const rows = JSON.parse(localStorage.getItem('qtb_history') || '[]');
         const items = Array.isArray(rows) ? rows : [];
-        const identified = items.filter(item=>item?.slug).map(item=>({...item, id:item.id || crypto.randomUUID()}));
+        const identified = ensureJarvisLocalRecordIds('history', items);
         localStorage.setItem('qtb_history', JSON.stringify(identified));
         const listing = identified.length ? identified.map(item=>`• ${item.title || item.slug} — ID: ${item.id}`).join('\\n') : 'কোনো History নেই।';
         setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
