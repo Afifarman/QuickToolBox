@@ -15,6 +15,13 @@ const corePages = [
   { path: '/password-generator', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/qr-code', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/json-formatter', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/meta-tag-generator', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/robots-txt-generator', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/sitemap-generator', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/schema-markup-generator', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/image-compressor', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/image-resizer', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/image-converter', changeFrequency: 'monthly', priority: 0.7 },
 ];
 
 export default function sitemap() {
