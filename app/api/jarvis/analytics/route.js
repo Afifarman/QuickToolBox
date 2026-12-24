@@ -87,13 +87,17 @@ export async function GET(request) {
   try {
     const token = await getAccessToken();
     const dateRange = [{ startDate: (days - 1) + 'daysAgo', endDate: 'today' }];
-    const [dailyReport, toolsReport] = await Promise.all([
+    const [dailyReport, totalsReport, toolsReport] = await Promise.all([
       runReport(propertyId, token, {
         dateRanges: dateRange,
         dimensions: [{ name: 'date' }],
         metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }, { name: 'sessions' }],
         orderBys: [{ dimension: { dimensionName: 'date' }, desc: false }],
         limit: 30,
+      }),
+      runReport(propertyId, token, {
+        dateRanges: dateRange,
+        metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }, { name: 'sessions' }],
       }),
       runReport(propertyId, token, {
         dateRanges: dateRange,
@@ -119,11 +123,12 @@ export async function GET(request) {
       };
     });
 
-    const totals = daily.reduce((sum, row) => ({
-      visitors: sum.visitors + row.visitors,
-      pageViews: sum.pageViews + row.pageViews,
-      sessions: sum.sessions + row.sessions,
-    }), { visitors: 0, pageViews: 0, sessions: 0 });
+    const totalRow = totalsReport.rows?.[0];
+    const totals = {
+      visitors: metric(totalRow || {}, 0),
+      pageViews: metric(totalRow || {}, 1),
+      sessions: metric(totalRow || {}, 2),
+    };
 
     const popularTools = (toolsReport.rows || []).map((row) => ({
       path: row.dimensionValues?.[0]?.value || 'Unknown',
