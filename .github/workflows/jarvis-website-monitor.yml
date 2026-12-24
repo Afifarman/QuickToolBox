@@ -1,0 +1,38 @@
+name: JARVIS Website Monitoring
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-website-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    name: Check public website health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Monitor QuickToolBox routes
+        env:
+          SITE_URL: https://quicktoolbox-bd.vercel.app
+        run: node .github/scripts/jarvis-monitor.mjs
+      - name: Save monitoring report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-website-monitor-report
+          path: jarvis-monitor-report.json
+          if-no-files-found: ignore
+          retention-days: 7
