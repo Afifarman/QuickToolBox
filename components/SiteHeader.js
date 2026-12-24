@@ -8,6 +8,7 @@ const links = [
   { href: '/student-tools', label: 'Student Tools' },
   { href: '/file-converter', label: 'File Converter' },
   { href: '/photo-studio', label: 'Photo Studio' },
+  { href: '/jarvis', label: 'JARVIS' },
 ];
 
 export default function SiteHeader() {
