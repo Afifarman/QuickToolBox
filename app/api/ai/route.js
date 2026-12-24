@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { AI_SYSTEM_PROMPT, extractModelText } from '../../../lib/ai';
 import { SITE_HOST } from '../../../lib/site-config';
-import { selectGeminiModels } from '../../../lib/ai/gemini-models';
+import { getGeminiFallbackModels, selectGeminiModels } from '../../../lib/ai/gemini-models';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
 import { classifyProviderError, logProviderFailure as logSafeProviderFailure } from '../../../lib/ai/provider-diagnostics';
 import { getOmniRouteConfig, requestOmniRouteChat } from '../../../lib/ai/omniroute';
@@ -197,13 +197,13 @@ async function geminiChat(prompt) {
     logProviderFailure('gemini-model-list', errorDetails(error));
   }
 
-  // Only use model IDs advertised for this exact API key. Prefer stable Flash
-  // models, but retain preview IDs as a last resort if the key exposes no stable
-  // option. Try up to five model-specific candidates before falling back.
+  // Prefer current stable Flash models. Gemini 2.x IDs are retired or restricted
+  // and must never be used as hard-coded fallbacks (they can return 404 even if
+  // ListModels still advertises them for a legacy project).
   const discovered = selectGeminiModels(availableModels, process.env.GEMINI_MODEL, 5);
   const models = discovered.length
     ? discovered
-    : unique([process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].filter(Boolean));
+    : getGeminiFallbackModels(process.env.GEMINI_MODEL, 5);
 
   if (!models.length) {
     console.warn('[QuickToolBox AI] Gemini API key could not list any generateContent Flash models.');
