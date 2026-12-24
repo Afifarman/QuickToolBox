@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const CONSENT_KEY = 'qtb_analytics_consent_v1';
 const NON_TOOL_PATHS = new Set([
@@ -29,33 +29,22 @@ function startAnalytics(measurementId) {
 
 export default function GoogleAnalyticsTracker({ measurementId = '' }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [consent, setConsent] = useState('pending');
 
   useEffect(() => {
-    if (!measurementId) return undefined;
-    let active = true;
-    const init = () => {
-      if (!active) return;
-      try {
-        if (window.localStorage.getItem(CONSENT_KEY) === 'granted') startAnalytics(measurementId);
-      } catch {}
-    };
-    init();
-    const onStorage = (event) => {
-      if (event.key === CONSENT_KEY && event.newValue === 'granted') startAnalytics(measurementId);
-    };
-    window.addEventListener('storage', onStorage);
-    return () => {
-      active = false;
-      window.removeEventListener('storage', onStorage);
-    };
-  }, [measurementId]);
+    try {
+      const saved = window.localStorage.getItem(CONSENT_KEY);
+      if (saved === 'granted' || saved === 'denied') setConsent(saved);
+    } catch { setConsent('denied'); }
+  }, []);
 
   useEffect(() => {
-    if (!measurementId || typeof window === 'undefined') return;
-    let consent = false;
-    try { consent = window.localStorage.getItem(CONSENT_KEY) === 'granted'; } catch {}
-    if (!consent) return;
+    if (!measurementId || consent !== 'granted') return;
+    startAnalytics(measurementId);
+  }, [measurementId, consent]);
+
+  useEffect(() => {
+    if (!measurementId || consent !== 'granted' || typeof window === 'undefined') return;
     startAnalytics(measurementId);
     if (typeof window.gtag !== 'function') return;
     const pagePath = pathname || '/';
@@ -71,7 +60,21 @@ export default function GoogleAnalyticsTracker({ measurementId = '' }) {
         page_title: document.title,
       });
     }
-  }, [measurementId, pathname, searchParams]);
+  }, [measurementId, pathname, consent]);
 
-  return null;
+  function choose(value) {
+    try { window.localStorage.setItem(CONSENT_KEY, value); } catch {}
+    setConsent(value);
+  }
+
+  if (!measurementId || consent !== 'pending') return null;
+  return (
+    <aside className="qt-analytics-consent" role="region" aria-label="Analytics consent">
+      <p><strong>Help improve QuickToolBox.</strong> Allow anonymous Google Analytics measurement of page visits and tool-page opens. No analytics cookies are used unless you opt in.</p>
+      <div>
+        <button type="button" onClick={() => choose('denied')}>Decline</button>
+        <button type="button" onClick={() => choose('granted')}>Allow analytics</button>
+      </div>
+    </aside>
+  );
 }
