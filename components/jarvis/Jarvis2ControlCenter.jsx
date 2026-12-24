@@ -118,6 +118,8 @@ export default function Jarvis2ControlCenter({ language='bn', messages=[], onRes
   function clearMemory() {
     try {
       window.localStorage.removeItem('qtx-jarvis-memory');
+      window.localStorage.setItem('qtx-jarvis-memory-enabled', 'false');
+      setMemoryEnabled(false);
       setMemorySaved(false);
       onRestoreMessages?.([]);
     } catch { setMemorySaved(false); }
