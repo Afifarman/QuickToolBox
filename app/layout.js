@@ -5,6 +5,7 @@ import SiteProviders from './providers';
 import QuickToolboxAssistant from '../components/QuickToolboxAssistant';
 import SiteHeader from '../components/SiteHeader';
 import ConsentAndAds from '../components/ConsentAndAds';
+import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 // Currently working production Vercel domain.
@@ -86,6 +87,7 @@ export default function RootLayout({ children }) {
         <SiteProviders><SiteHeader />{children}</SiteProviders>
         <QuickToolboxAssistant />
         <ConsentAndAds />
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>
