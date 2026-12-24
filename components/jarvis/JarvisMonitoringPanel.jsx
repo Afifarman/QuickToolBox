@@ -1,6 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  abortActiveMonitoringRequest,
+  releaseMonitoringRequest,
+} from '../../lib/jarvis-monitoring.js';
 
 export default function JarvisMonitoringPanel({ language = 'bn' }) {
   const [report, setReport] = useState(null);
@@ -21,16 +25,17 @@ export default function JarvisMonitoringPanel({ language = 'bn' }) {
         signal: controller.signal,
       });
       const data = await response.json();
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(data.error || 'Monitoring request failed');
       setReport(data);
       setError('');
     } catch (err) {
-      if (err?.name !== 'AbortError') {
+      if (!controller.signal.aborted && err?.name !== 'AbortError') {
         setError(err?.message || 'Monitoring is temporarily unavailable.');
       }
     } finally {
-      if (requestRef.current === controller) {
-        requestRef.current = null;
+      // An older aborted request must never clear a newer request's lock.
+      if (releaseMonitoringRequest(requestRef, controller)) {
         setLoading(false);
         setRefreshing(false);
       }
@@ -42,7 +47,9 @@ export default function JarvisMonitoringPanel({ language = 'bn' }) {
     const interval = window.setInterval(refresh, 60000);
     return () => {
       window.clearInterval(interval);
-      requestRef.current?.abort();
+      // Clear the lock synchronously before aborting. React Strict Mode runs the
+      // next effect setup immediately and it must not inherit the old request.
+      abortActiveMonitoringRequest(requestRef);
     };
   }, [refresh]);
 
