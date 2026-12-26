@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import './jarvis.css';
+import '../jarvis.css';
 
 const modules = [
   { icon:'◉', name:'Website Monitor', state:'Active · read-only', tone:'active', detail:'Merged monitoring checks can report route availability and response health. They cannot repair code.', evidence:'PR #195 + #197' },
