@@ -11,7 +11,9 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const PROMPT_LIMIT = 8000;
-const PROVIDER_TIMEOUT_MS = 12000;
+const PROVIDER_TIMEOUT_MS = 8000;
+const GEMINI_MODEL_LIST_TIMEOUT_MS = 4000;
+const MAX_GEMINI_MODEL_ATTEMPTS = 2;
 
 function configuredProviders() {
   return {
@@ -188,7 +190,7 @@ async function geminiChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
     const { response: listResponse, data: listData } = await fetchJson(
       `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000`,
       { method: 'GET', headers: { 'x-goog-api-key': key.trim() } },
-      6000,
+      GEMINI_MODEL_LIST_TIMEOUT_MS,
     );
     if (listResponse.ok && Array.isArray(listData.models)) {
       availableModels = listData.models;
@@ -202,10 +204,10 @@ async function geminiChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   // Prefer current stable Flash models. Gemini 2.x IDs are retired or restricted
   // and must never be used as hard-coded fallbacks (they can return 404 even if
   // ListModels still advertises them for a legacy project).
-  const discovered = selectGeminiModels(availableModels, process.env.GEMINI_MODEL, 5);
+  const discovered = selectGeminiModels(availableModels, process.env.GEMINI_MODEL, MAX_GEMINI_MODEL_ATTEMPTS);
   const models = discovered.length
     ? discovered
-    : getGeminiFallbackModels(process.env.GEMINI_MODEL, 5);
+    : getGeminiFallbackModels(process.env.GEMINI_MODEL, MAX_GEMINI_MODEL_ATTEMPTS);
 
   if (!models.length) {
     console.warn('[QuickToolBox AI] Gemini API key could not list any generateContent Flash models.');
