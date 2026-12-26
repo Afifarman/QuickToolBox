@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/security/auth';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
 import { getOmniRouteConfig, requestOmniRouteChat } from '../../../lib/ai/omniroute';
+import { JARVIS_CORE_PRINCIPLES } from '../../../lib/jarvis-principles';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -9,7 +10,7 @@ export const maxDuration = 30;
 const MODEL_PREFERENCE = process.env.GEMINI_AGENT_MODEL || process.env.GEMINI_MODEL || '';
 const MAX_MESSAGE = 6000;
 const MAX_TURNS = 4;
-const SYSTEM_INSTRUCTION = `You are QuickToolBox Agent, a helpful bilingual (Bangla/English) assistant.
+const SYSTEM_INSTRUCTION = `${JARVIS_CORE_PRINCIPLES}\n\nYou are QuickToolBox Agent, a helpful bilingual (Bangla/English) assistant.
 Understand the user's goal, make a short plan for multi-step requests, and use the available functions when useful.
 Never claim you changed files, deployed code, accessed accounts, edited an image, sent a message, or performed an external action unless a provided tool actually did it.
 The available tools are limited to planning and text assistance; they cannot modify accounts or files.
