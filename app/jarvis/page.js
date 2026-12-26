@@ -6,6 +6,7 @@ import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../../lib/jarvis-local-records';
 import './jarvis.css';
+import { JARVIS_CORE_PRINCIPLES } from '../../lib/jarvis-principles';
 
 const TOOLS = [
   { title:'Student Tools', detail:'Study, diploma, ICT, career and results', href:'/student-tools', icon:'🎓', words:['student','study','স্টুডেন্ট','শিক্ষার্থী','পড়াশোনা','ডিপ্লোমা','engineering','ict','career','result checker'] },
@@ -153,7 +154,7 @@ export default function JarvisPage() {
     }
     setBusy(true);
     try {
-      const prompt = 'You are JARVIS inside QuickToolBox. Reply in the same language, Bangla or English. You may explain these site pages: ' + tools.map(x=>x.title).join(', ') + '. You may only navigate after the user explicitly asks and approves the permission dialog. Never claim to change, delete, upload, convert or submit data. Never control the PC, external browser, files, accounts or external services. Conversation: ' + history.map(x=>x.role+': '+x.content).join('\n') + '\nJARVIS:';
+      const prompt = JARVIS_CORE_PRINCIPLES + '\n\nYou are JARVIS inside QuickToolBox. Reply in the same language, Bangla or English. You may explain these site pages: ' + tools.map(x=>x.title).join(', ') + '. You may only navigate after the user explicitly asks and approves the permission dialog. Never claim to change, delete, upload, convert or submit data. Never control the PC, external browser, files, accounts or external services. Conversation: ' + history.map(x=>x.role+': '+x.content).join('\n') + '\nJARVIS:';
       const response = await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
       const data = await response.json().catch(()=>({}));
       if (!response.ok || !data.text || !data.source || data.source === 'local') throw new Error(data.error || (copy ? 'AI service পাওয়া যাচ্ছে না।' : 'AI service unavailable.'));
