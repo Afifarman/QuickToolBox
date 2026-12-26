@@ -38,7 +38,7 @@ export default function JarvisAutonomyPage() {
         <article><span>04</span><h3>Independent Recommendation</h3><p>প্রমাণভিত্তিক সেরা সমাধান প্রস্তাব করবে এবং paid cost আগে জানাবে।</p></article>
         <article><span>05</span><h3>Permission First</h3><p>Code, Tool, data ও Production পরিবর্তনের আগে নির্দিষ্ট মালিকের অনুমতি বাধ্যতামূলক।</p></article>
       </div>
-      <p className="jarvis-principles-note">এই নীতিগুলো AI prompt-এ যুক্ত; প্রকৃত নিরাপত্তা এখনো server-side authentication, allow-list ও approval ticket দ্বারা নিয়ন্ত্রিত।</p>
+      <p className="jarvis-principles-note">এই নীতিগুলো AI-এর server-side system instruction-এ কার্যকর; Update/Delete-এর প্রকৃত অনুমতি server-side authentication, allow-list ও signed approval ticket দ্বারা নিয়ন্ত্রিত।</p>
     </section>
     <section className="jarvis-autonomy-section">
       <div className="jarvis-autonomy-section-head"><div><span className="jarvis-eyebrow">SYSTEM CAPABILITIES</span><h2>What JARVIS can do today</h2></div><span className="jarvis-autonomy-readonly">SAFE MODE · PREVIEW FIRST</span></div>
