@@ -265,8 +265,11 @@ async function runOmniRouteAgent(message) {
 
 export async function GET() {
   // Public, read-only capability discovery; no account data is exposed.
-  const configured = Boolean(getOmniRouteConfig() || process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY);
-  return NextResponse.json({ ok: true, public: true, readOnly: true, configured, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY);
+  const paidGatewayEnabled = process.env.ENABLE_PAID_AI_FALLBACK === 'true' && Boolean(getOmniRouteConfig());
+  const configured = geminiConfigured || paidGatewayEnabled;
+  const provider = paidGatewayEnabled ? 'omniroute' : geminiConfigured ? 'gemini' : null;
+  return NextResponse.json({ ok: true, public: true, readOnly: true, configured, provider, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
 export async function POST(request) {
