@@ -298,7 +298,8 @@ export async function POST(request) {
 
     // Prefer the explicitly configured OmniRoute model. If it is unavailable or
     // rejects tool calling, retain the existing Gemini Agent as a fallback.
-    if (getOmniRouteConfig()) {
+    // OmniRoute may be billable; use it only after an explicit owner opt-in.
+    if (process.env.ENABLE_PAID_AI_FALLBACK === 'true' && getOmniRouteConfig()) {
       try {
         const routed = await runOmniRouteAgent(message);
         if (routed?.text) return NextResponse.json({ ok: true, ...routed });
