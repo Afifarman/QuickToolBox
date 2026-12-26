@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
+import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../../lib/jarvis-local-records';
 import './jarvis.css';
 
 const TOOLS = [
@@ -76,11 +77,26 @@ export default function JarvisPage() {
       const issue = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'issue',action:normalized.action}) });
       const issued = await issue.json().catch(()=>({}));
       if (!issue.ok || !issued.ticket) throw new Error(issued.error || 'Approval Ticket তৈরি করা যায়নি।');
-      const consume = await fetch('/api/jarvis/approval', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({operation:'consume',action:normalized.action,ticket:issued.ticket}) });
-      const consumed = await consume.json().catch(()=>({}));
-      if (!consume.ok || !consumed.authorized) throw new Error(consumed.error || 'Approval Ticket যাচাই হয়নি।');
+      const execute = await fetch('/api/jarvis/execute', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:normalized.action,ticket:issued.ticket}) });
+      const result = await execute.json().catch(()=>({}));
+      if (!execute.ok || !result.ok) throw new Error(result.error || 'অনুমোদিত কাজটি সম্পন্ন হয়নি।');
+      if (action.type === 'update') {
+        if (result.executed !== true || result.resource !== 'profile') throw new Error('Update executor did not confirm the profile change.');
+      } else if (action.type === 'delete') {
+        if (result.authorized !== true || result.executor !== 'browser_local_storage' || result.executed !== false) throw new Error('Delete authorization response was invalid.');
+        const key = JARVIS_LOCAL_STORAGE_KEYS[action.resource];
+        if (!key) throw new Error('Unsupported local collection.');
+        let rows = [];
+        try { rows = JSON.parse(localStorage.getItem(key) || '[]'); } catch { rows = []; }
+        if (!Array.isArray(rows)) rows = [];
+        const removal = removeJarvisLocalRecord(action.resource, rows, action.recordId);
+        if (!removal.removed) throw new Error('এই ID-র কোনো browser-local record পাওয়া যায়নি। Ticket ইতিমধ্যে ব্যবহার হয়েছে; নতুন approval নিন।');
+        localStorage.setItem(key, JSON.stringify(removal.records));
+      }
       setPending(null);
-      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:copy ? 'Approval Ticket একবার ব্যবহার করে যাচাই করা হয়েছে। এই সংস্করণে Update/Delete executor যুক্ত নেই—কোনো ডেটা পরিবর্তন বা Delete করা হয়নি।' : 'The approval ticket was verified and consumed once. Update/Delete executors are not enabled in this version; no data was changed or deleted.'}));
+      setMessages(current=>current.concat({id:makeId(),role:'assistant',content:action.type === 'update'
+        ? (copy ? 'আপনার Profile নিরাপদে Update হয়েছে।' : 'Your profile was updated securely.')
+        : (copy ? 'নির্দিষ্ট browser-local record সফলভাবে Delete হয়েছে।' : 'The selected browser-local record was deleted.')}));
     } catch (e) { setError(e && e.message ? e.message : 'Permission verification failed.'); }
   },[copy]);
 
@@ -92,6 +108,36 @@ export default function JarvisPage() {
     const userMessage = {id:makeId(),role:'user',content:text};
     const history = messages.concat(userMessage).slice(-10);
     setMessages(history);
+    if (/^(list|show) saved items$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_saved') || '[]');
+        const items = Array.isArray(rows) ? rows : [];
+        const identified = ensureJarvisLocalRecordIds('saved_item', items);
+        localStorage.setItem('qtb_saved', JSON.stringify(identified));
+        const listing = identified.length ? identified.map(item => `• ${item.title || 'Saved result'} — ID: ${item.id}`).join('\\n') : 'কোনো Saved Item নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('Saved Items পড়া যায়নি।'); }
+      return;
+    }
+    if (/^(list|show) favorites$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_favorites') || '[]');
+        const listing = Array.isArray(rows) && rows.length ? rows.map(slug=>`• ${slug}`).join('\\n') : 'কোনো Favorite নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('Favorites পড়া যায়নি।'); }
+      return;
+    }
+    if (/^(list|show) history$/i.test(text)) {
+      try {
+        const rows = JSON.parse(localStorage.getItem('qtb_history') || '[]');
+        const items = Array.isArray(rows) ? rows : [];
+        const identified = ensureJarvisLocalRecordIds('history', items);
+        localStorage.setItem('qtb_history', JSON.stringify(identified));
+        const listing = identified.length ? identified.map(item=>`• ${item.title || item.slug} — ID: ${item.id}`).join('\\n') : 'কোনো History নেই।';
+        setMessages(current=>current.concat({id:makeId(),role:'assistant',content:listing}));
+      } catch { setError('History পড়া যায়নি।'); }
+      return;
+    }
     const requestedAction = parseJarvisActionCommand(text);
     if (requestedAction && requestedAction.error) { setError(requestedAction.error); return; }
     if (requestedAction) {
@@ -161,7 +207,7 @@ export default function JarvisPage() {
           <form className="jarvis-composer" onSubmit={e=>{e.preventDefault();send();}}><textarea ref={inputRef} rows={2} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}} placeholder={copy ? 'এখানে লিখুন অথবা মাইক্রোফোনে কথা বলুন…' : 'Type a message or use your microphone…'}/><button type="submit" disabled={busy||!draft.trim()} aria-label="Send message">↑</button></form>
         </div>
         <div className="jarvis-controls"><button className={'jarvis-mic-button '+(listening?'is-listening':'')} type="button" onClick={startVoice} disabled={busy}><span>{listening?'■':'🎙'}</span>{listening ? (copy?'শোনা বন্ধ করুন':'Stop listening') : (copy?'কথা বলুন':'Speak to JARVIS')}</button><label className="jarvis-voice-toggle"><input type="checkbox" checked={voice} onChange={e=>setVoice(e.target.checked)}/><span className="jarvis-switch"/>{copy?'Voice উত্তর':'Voice replies'}</label><span className="jarvis-mic-hint">{voiceSupported ? (copy?'মাইক্রোফোন অনুমতি প্রয়োজন':'Microphone permission required') : (copy?'এই ব্রাউজারে Voice Input নেই':'Voice input unavailable')}</span></div>
-        <p className="jarvis-privacy"><span>⬡</span> {copy ? 'Tool খোলার আগে অনুমতি নেওয়া হবে। Update/Delete executor এই সংস্করণে সক্রিয় নয়।' : 'JARVIS asks before opening tools. Update/Delete executors are not enabled in this version.'}</p>
+        <p className="jarvis-privacy"><span>⬡</span> {copy ? 'Profile Update ও নির্দিষ্ট Local Delete-এর আগে Approval এবং Delete-এর জন্য DELETE confirmation বাধ্যতামূলক।' : 'Profile updates and exact local deletes require approval; deletes also require typing DELETE.'}</p>
       </div>
 
       <aside className="jarvis-tools-panel"><div className="jarvis-tools-heading"><span className="jarvis-eyebrow">QUICK ACCESS</span><h2>{copy?'তোমার Tools':'Your tools'}</h2><p>{copy?'নির্বাচন করো, JARVIS অনুমতি চাইবে।':'Choose a tool; JARVIS will ask before opening it.'}</p></div><div className="jarvis-tool-list">{tools.map((tool,index)=><button type="button" className="jarvis-tool-card" key={tool.href} onClick={()=>requestOpen(tool)}><span className="jarvis-tool-index">{String(index+1).padStart(2,'0')}</span><span className="jarvis-tool-icon">{tool.icon}</span><span className="jarvis-tool-copy"><b>{tool.title}</b><small>{tool.detail}</small></span><span className="jarvis-tool-arrow">↗</span></button>)}</div><div className="jarvis-tool-foot"><span>✦</span>{copy?'২০টি Quick Access পেজ':'20 quick-access destinations'}</div></aside>
