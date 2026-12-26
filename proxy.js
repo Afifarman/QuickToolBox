@@ -4,14 +4,13 @@ import { SUPABASE_URL } from './lib/supabase/config';
 
 // Only pages that genuinely need an account are gated. /settings, /favorites,
 // /history and /saved read and write localStorage only, so guests can use them.
-const PROTECTED_PREFIXES = ['/dashboard', '/profile', '/api/ai-agent'];
+const PROTECTED_PREFIXES = ['/dashboard', '/profile'];
 const ADMIN_PREFIX = '/admin';
 
 export async function proxy(request) {
   const pathname = request.nextUrl.pathname;
   const needsAuth = PROTECTED_PREFIXES.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const needsAdmin = pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
-  const isAiApi = pathname.startsWith('/api/ai/') || pathname === '/api/ai' || pathname.startsWith('/api/ai-agent/') || pathname === '/api/ai-agent';
   if (!needsAuth && !needsAdmin) return NextResponse.next();
 
   const response = NextResponse.next({ request });
@@ -28,12 +27,6 @@ export async function proxy(request) {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    if (isAiApi) {
-      return NextResponse.json(
-        { error: 'Login required to use QuickToolBox AI.', code: 'LOGIN_REQUIRED' },
-        { status: 401, headers: { 'Cache-Control': 'no-store' } },
-      );
-    }
     return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(pathname)}`, request.url));
   }
 
@@ -47,5 +40,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/profile/:path*', '/api/ai-agent/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*', '/profile/:path*', '/admin/:path*'],
 };
