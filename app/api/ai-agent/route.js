@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/security/auth';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
 import { getOmniRouteConfig, requestOmniRouteChat } from '../../../lib/ai/omniroute';
 import { JARVIS_CORE_PRINCIPLES } from '../../../lib/jarvis-principles';
@@ -265,15 +264,24 @@ async function runOmniRouteAgent(message) {
 }
 
 export async function GET() {
-  const { user } = await getAuthenticatedUser();
-  if (!user) return unauthorizedResponse(NextResponse);
+  // Public, read-only capability discovery; no account data is exposed.
   const configured = Boolean(getOmniRouteConfig() || process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY);
-  return NextResponse.json({ ok: true, configured, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) });
+  return NextResponse.json({ ok: true, public: true, readOnly: true, configured, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
 export async function POST(request) {
-  const { user } = await getAuthenticatedUser();
-  if (!user) return unauthorizedResponse(NextResponse);
+  // Public, read-only AI assistance. All available functions are deterministic text helpers;
+  // this route cannot modify user data, execute code, or perform external actions.
+  const origin = request.headers.get('origin');
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== request.nextUrl.origin) {
+        return NextResponse.json({ error: 'Cross-origin request blocked.' }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
+    }
+  }
   const limit = rateLimit(getClientKey(request, 'ai-agent'), { limit: 12, windowMs: 10 * 60 * 1000 });
   if (!limit.allowed) {
     return NextResponse.json({ error: 'অনেক বেশি অনুরোধ হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।' }, {
