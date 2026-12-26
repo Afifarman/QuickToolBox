@@ -45,3 +45,35 @@
 .jarvis-autonomy-flow ol{margin:0;padding:16px 18px 16px 34px;border:1px solid var(--j-line);border-radius:14px;background:#ffffff06;color:#c3d2e8;font-size:11px;line-height:2.2}
 @media(max-width:1000px){.jarvis-autonomy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.jarvis-autonomy-hero{padding-top:30px}.jarvis-autonomy-section-head{align-items:flex-start;flex-direction:column}.jarvis-autonomy-grid{grid-template-columns:1fr}.jarvis-autonomy-card{min-height:0}.jarvis-autonomy-card p{min-height:0}.jarvis-autonomy-flow{grid-template-columns:1fr;gap:16px}.jarvis-autonomy-summary div{flex:1;min-width:110px}.jarvis-autonomy-back{font-size:10px}.jarvis-autonomy-link{font-size:9px;padding:7px 8px}}
+
+/* JARVIS 3.0 Tool Research Engine */
+.jarvis-research-workspace{width:min(1180px,100%);margin:0 auto 34px;display:grid;gap:18px}
+.jarvis-research-controls,.jarvis-research-results,.jarvis-research-rubric{padding:clamp(16px,2.5vw,26px);border:1px solid var(--j-line);border-radius:18px;background:linear-gradient(145deg,rgba(16,29,53,.94),rgba(8,16,32,.92));box-shadow:0 18px 60px #0003}
+.jarvis-research-controls>label{display:block;margin-bottom:9px;color:#dbeaff;font-size:12px;font-weight:800}
+.jarvis-research-actions{display:flex;gap:10px;flex-wrap:wrap}
+.jarvis-research-actions select{flex:1;min-width:190px;border:1px solid #526b91;border-radius:11px;background:#0b1930;color:#edf4ff;padding:12px;font:inherit;font-size:12px}
+.jarvis-research-actions button{border:1px solid #83dff2;border-radius:11px;background:linear-gradient(120deg,#176e9c,#5c4bc1);color:#fff;padding:12px 17px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.jarvis-research-actions button:disabled{opacity:.55;cursor:wait}
+.jarvis-research-controls>p,.jarvis-research-method{margin:10px 0 0;color:#8fa3c3;font-size:10px;line-height:1.7}
+.jarvis-research-error{color:#ff9eae!important}
+.jarvis-research-result-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.jarvis-research-result-head h2,.jarvis-research-rubric h2{margin:7px 0 0;font-size:22px;letter-spacing:-.03em}
+.jarvis-research-result-head>small{color:#8fa3c3;font-size:10px}
+.jarvis-research-group{margin-top:22px}
+.jarvis-research-group h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 9px;color:#dbeaff;font-size:14px}
+.jarvis-research-group h3 small{color:#7f9ab9;font-size:9px;font-weight:500}
+.jarvis-research-list{display:grid;gap:8px}
+.jarvis-research-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #8ca6cf20;border-radius:12px;background:#ffffff06}
+.jarvis-research-item a{color:#83e4f2;font-size:12px;font-weight:800;text-decoration:none}
+.jarvis-research-item p{margin:5px 0;color:#a9bad1;font-size:10px;line-height:1.6}
+.jarvis-research-item small{color:#7f94b3;font-size:9px}
+.jarvis-research-score{min-width:60px;display:grid;justify-items:end;gap:2px;color:#9fb6d5}
+.jarvis-research-score b{color:#9ce9ef;font-size:19px;font-variant-numeric:tabular-nums}
+.jarvis-research-score small{font-size:8px}
+.jarvis-research-empty{color:#879ab5;font-size:10px}
+.jarvis-research-rubric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.jarvis-research-rubric-grid article{padding:13px;border:1px solid #8ca6cf20;border-radius:12px;background:#ffffff05}
+.jarvis-research-rubric-grid b{color:#8de2ee;font-size:11px}
+.jarvis-research-rubric-grid p{margin:7px 0 0;color:#9aacc6;font-size:10px;line-height:1.7}
+@media(max-width:900px){.jarvis-research-rubric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.jarvis-research-rubric-grid{grid-template-columns:1fr}.jarvis-research-item{align-items:flex-start}.jarvis-research-score{min-width:45px}.jarvis-research-actions button{width:100%}}

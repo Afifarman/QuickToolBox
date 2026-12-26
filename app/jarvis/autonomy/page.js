@@ -17,7 +17,7 @@ export default function JarvisAutonomyPage() {
     <div className="jarvis-bg-grid" aria-hidden="true" />
     <header className="jarvis-header">
       <Link href="/jarvis" className="jarvis-brand"><span className="jarvis-brand-mark">Q</span><span>QuickToolBox <b>JARVIS 3.0</b></span></Link>
-      <Link href="/jarvis" className="jarvis-autonomy-back">← Back to JARVIS</Link>
+      <div className="jarvis-header-right"><Link href="/jarvis/research" className="jarvis-autonomy-link">⌕ Tool Research</Link><Link href="/jarvis" className="jarvis-autonomy-back">← Back to JARVIS</Link></div>
     </header>
     <section className="jarvis-autonomy-hero">
       <span className="jarvis-eyebrow"><span className="jarvis-eyebrow-dot"/> AUTONOMOUS WEBSITE INTELLIGENCE</span>
