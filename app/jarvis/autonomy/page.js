@@ -30,7 +30,7 @@ export default function JarvisAutonomyPage() {
       </div>
     </section>
     <section className="jarvis-principles-section">
-      <div className="jarvis-autonomy-section-head"><div><span className="jarvis-eyebrow">BEHAVIORAL GOVERNANCE</span><h2>JARVIS 3.0 · Five Core Principles</h2></div><span className="jarvis-autonomy-readonly">ACTIVE IN AI PROMPTS</span></div>
+      <div className="jarvis-autonomy-section-head"><div><span className="jarvis-eyebrow">BEHAVIORAL GOVERNANCE</span><h2>JARVIS 3.0 · Five Core Principles</h2></div><span className="jarvis-autonomy-readonly">SERVER POLICY ACTIVE</span></div>
       <div className="jarvis-principles-grid">
         <article><span>01</span><h3>Honest AI</h3><p>সত্য তথ্য, সীমাবদ্ধতা ও অনিশ্চয়তা স্পষ্ট করবে; খুশি করার জন্য মিথ্যা সম্মতি নয়।</p></article>
         <article><span>02</span><h3>Critical Thinking</h3><p>লক্ষ্য, বাস্তবতা, ঝুঁকি, খরচ ও বিকল্প বিশ্লেষণ করে সিদ্ধান্ত দেবে।</p></article>
