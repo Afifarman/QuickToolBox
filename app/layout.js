@@ -3,6 +3,7 @@ import './premium.css';
 import './site-polish.css';
 import './quicktoolbox-refresh.css';
 import './brand-signature.css';
+import './full-site-workspace.css';
 import SiteProviders from './providers';
 import QuickToolboxAssistant from '../components/QuickToolboxAssistant';
 import SiteHeader from '../components/SiteHeader';
