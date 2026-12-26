@@ -14,3 +14,34 @@
 @media(max-width:720px){.jarvis-page{padding-inline:13px}.jarvis-header{height:64px}.jarvis-secure{display:none}.jarvis-hero{grid-template-columns:1fr minmax(115px,38%);min-height:225px;padding:25px 0 15px}.jarvis-hero h1{font-size:clamp(31px,7vw,45px)}.jarvis-hero-copy>p{font-size:11px}.jarvis-hero-pills{gap:5px;margin-top:13px}.jarvis-hero-pills span{font-size:7px;padding:6px 7px}.jarvis-core-stage{width:100%;max-width:210px}.jarvis-layout{grid-template-columns:1fr}.jarvis-main-panel,.jarvis-tools-panel{border-radius:16px}.jarvis-tools-panel{order:2}.jarvis-tool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.jarvis-tool-card{min-width:0}.jarvis-tool-copy small{max-width:100%}.jarvis-tool-arrow{font-size:12px}.jarvis-tools-heading{display:flex;align-items:end;justify-content:space-between;gap:10px}.jarvis-tools-heading p{max-width:46%;text-align:right}.jarvis-tool-foot{font-size:8px}.jarvis-footer{font-size:7px}}
 @media(max-width:430px){.jarvis-page{padding-inline:10px}.jarvis-brand{font-size:11px;gap:8px}.jarvis-brand-mark{width:31px;height:31px}.jarvis-header-right{gap:8px}.jarvis-language{padding:6px 7px}.jarvis-language select{font-size:10px}.jarvis-hero{grid-template-columns:1fr 112px;min-height:205px;gap:0}.jarvis-hero h1{font-size:30px}.jarvis-hero-copy>p{max-width:250px;font-size:10px}.jarvis-hero-pills span:last-child{display:none}.jarvis-core-stage{width:115px}.jarvis-core-caption{font-size:7px;white-space:nowrap}.jarvis-panel-top{align-items:flex-start;flex-direction:column}.jarvis-status{align-self:flex-start}.jarvis-voice-visualizer{height:49px}.jarvis-messages{min-height:230px;padding:12px}.jarvis-suggestions{display:grid;width:100%}.jarvis-suggestions button{justify-content:space-between}.jarvis-controls{gap:10px}.jarvis-mic-button{padding:10px 12px;font-size:9px}.jarvis-mic-hint{width:100%;padding-left:2px}.jarvis-tools-heading{align-items:flex-start;flex-direction:column}.jarvis-tools-heading p{max-width:none;text-align:left}.jarvis-tool-list{grid-template-columns:1fr}.jarvis-tool-card{padding:9px}.jarvis-tool-index{display:block;width:20px}.jarvis-tool-copy b{font-size:11px}.jarvis-tool-copy small{font-size:9px}.jarvis-footer{flex-direction:column;gap:6px}}
 @media(prefers-reduced-motion:reduce){.jarvis-page *,.jarvis-page *:before,.jarvis-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.jarvis-tool-card:hover{transform:none}}
+
+
+/* JARVIS 3.0 Autonomy Center */
+.jarvis-autonomy-link{color:#a9eaf0;text-decoration:none;font-size:10px;font-weight:800;padding:8px 10px;border:1px solid rgba(85,220,232,.24);border-radius:10px;background:rgba(49,183,204,.08)}
+.jarvis-autonomy-page{padding-bottom:34px}
+.jarvis-autonomy-back{color:#a9c5e4;text-decoration:none;font-size:11px;font-weight:750;padding:9px 12px;border:1px solid var(--j-line);border-radius:10px;background:#ffffff08}
+.jarvis-autonomy-hero{width:min(1200px,100%);margin:0 auto;padding:clamp(36px,6vw,72px) clamp(4px,2vw,20px) 30px}
+.jarvis-autonomy-hero h1{margin:16px 0 12px;font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.055em}
+.jarvis-autonomy-hero h1 em{font-style:normal;background:linear-gradient(100deg,#8be5ef 4%,#9d8bff 60%,#d9a8ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.jarvis-autonomy-hero>p{max-width:780px;color:#a3b4cf;font-size:14px;line-height:1.85}
+.jarvis-autonomy-summary{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.jarvis-autonomy-summary div{min-width:150px;display:grid;gap:5px;padding:15px 18px;border:1px solid var(--j-line);border-radius:13px;background:#ffffff07}
+.jarvis-autonomy-summary strong{font-size:25px;color:#eaf4ff}.jarvis-autonomy-summary span{font-size:10px;color:#91a7c5}
+.jarvis-autonomy-section,.jarvis-autonomy-flow{width:min(1200px,100%);margin:0 auto;padding:24px clamp(4px,2vw,20px)}
+.jarvis-autonomy-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.jarvis-autonomy-section-head h2,.jarvis-autonomy-flow h2{margin:8px 0 0;font-size:clamp(21px,3vw,30px);letter-spacing:-.035em}
+.jarvis-autonomy-readonly{color:#81e2d2;font-size:9px;font-weight:850;letter-spacing:.12em}
+.jarvis-autonomy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.jarvis-autonomy-card{min-width:0;min-height:205px;padding:17px;border:1px solid var(--j-line);border-radius:16px;background:linear-gradient(145deg,rgba(16,29,53,.94),rgba(8,16,32,.92));box-shadow:0 15px 38px #0003}
+.jarvis-autonomy-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jarvis-autonomy-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #8c8aff44;border-radius:11px;background:#8170ff18;color:#b9eaff;font-size:17px}
+.jarvis-autonomy-state{font-size:9px;font-weight:800;text-align:right}
+.jarvis-autonomy-state.active{color:#75e1c1}.jarvis-autonomy-state.pending{color:#f4ce81}.jarvis-autonomy-state.planned{color:#a7b7d0}.jarvis-autonomy-state.locked{color:#ffb5c2}
+.jarvis-autonomy-card h3{margin:16px 0 8px;font-size:14px;color:#f0f5ff}
+.jarvis-autonomy-card p{min-height:70px;margin:0;color:#9aacc7;font-size:11px;line-height:1.7}
+.jarvis-autonomy-card small{display:block;margin-top:13px;color:#6fcbdc;font-size:9px;font-weight:750}
+.jarvis-autonomy-flow{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;margin-top:12px;padding-top:28px;padding-bottom:34px;border-top:1px solid var(--j-line)}
+.jarvis-autonomy-flow p{max-width:680px;color:#9aacc7;font-size:12px;line-height:1.85}
+.jarvis-autonomy-flow ol{margin:0;padding:16px 18px 16px 34px;border:1px solid var(--j-line);border-radius:14px;background:#ffffff06;color:#c3d2e8;font-size:11px;line-height:2.2}
+@media(max-width:1000px){.jarvis-autonomy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.jarvis-autonomy-hero{padding-top:30px}.jarvis-autonomy-section-head{align-items:flex-start;flex-direction:column}.jarvis-autonomy-grid{grid-template-columns:1fr}.jarvis-autonomy-card{min-height:0}.jarvis-autonomy-card p{min-height:0}.jarvis-autonomy-flow{grid-template-columns:1fr;gap:16px}.jarvis-autonomy-summary div{flex:1;min-width:110px}.jarvis-autonomy-back{font-size:10px}.jarvis-autonomy-link{font-size:9px;padding:7px 8px}}
