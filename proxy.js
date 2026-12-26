@@ -4,7 +4,7 @@ import { SUPABASE_URL } from './lib/supabase/config';
 
 // Only pages that genuinely need an account are gated. /settings, /favorites,
 // /history and /saved read and write localStorage only, so guests can use them.
-const PROTECTED_PREFIXES = ['/dashboard', '/profile', '/api/ai-agent'];
+const PROTECTED_PREFIXES = ['/dashboard', '/profile'];
 const ADMIN_PREFIX = '/admin';
 
 export async function proxy(request) {
@@ -47,5 +47,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/profile/:path*', '/api/ai-agent/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*', '/profile/:path*', '/admin/:path*'],
 };

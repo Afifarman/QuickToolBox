@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { AI_SYSTEM_PROMPT, extractModelText } from '../../../lib/ai';
+import { JARVIS_CORE_PRINCIPLES } from '../../../lib/jarvis-principles';
 import { SITE_HOST } from '../../../lib/site-config';
 import { getGeminiFallbackModels, selectGeminiModels } from '../../../lib/ai/gemini-models';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
@@ -63,7 +64,7 @@ async function fetchJson(url, options, timeoutMs = PROVIDER_TIMEOUT_MS) {
   }
 }
 
-async function openaiCompatibleChat({ key, baseUrl, model, source, tokenField = 'max_tokens', temperature = 0.6 }, prompt) {
+async function openaiCompatibleChat({ key, baseUrl, model, source, tokenField = 'max_tokens', temperature = 0.6 }, prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   if (!key) return null;
 
   const { response, data } = await fetchJson(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
@@ -75,7 +76,7 @@ async function openaiCompatibleChat({ key, baseUrl, model, source, tokenField = 
     body: JSON.stringify({
       model,
       messages: [
-        { role: 'system', content: AI_SYSTEM_PROMPT },
+        { role: 'system', content: systemPrompt },
         { role: 'user', content: prompt },
       ],
       [tokenField]: 900,
@@ -98,11 +99,11 @@ async function openaiCompatibleChat({ key, baseUrl, model, source, tokenField = 
   return null;
 }
 
-async function omniRouteChat(prompt) {
+async function omniRouteChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   if (!getOmniRouteConfig()) return null;
   const result = await requestOmniRouteChat({
     messages: [
-      { role: 'system', content: AI_SYSTEM_PROMPT },
+      { role: 'system', content: systemPrompt },
       { role: 'user', content: prompt },
     ],
     maxTokens: Number(process.env.OMNIROUTE_MAX_OUTPUT_TOKENS) || 2048,
@@ -113,21 +114,21 @@ async function omniRouteChat(prompt) {
   return { text, source: 'omniroute', model: result.model };
 }
 
-async function openaiChat(prompt) {
+async function openaiChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   // Paid providers stay disabled unless explicitly enabled by the site owner.
   if (process.env.ENABLE_PAID_AI_FALLBACK !== 'true') return null;
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
   const models = unique([process.env.OPENAI_MODEL, 'gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o', 'gpt-5-mini']);
   for (const model of models) {
-    const result = await openaiCompatibleChat({ key, baseUrl: 'https://api.openai.com/v1', model, source: 'openai' }, prompt);
+    const result = await openaiCompatibleChat({ key, baseUrl: 'https://api.openai.com/v1', model, source: 'openai' }, prompt, systemPrompt);
     if (result?.text) return result;
     if (result?.unavailable) return null;
   }
   return null;
 }
 
-async function groqChat(prompt) {
+async function groqChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.GROQ_API_KEY;
   if (!key) return null;
 
@@ -169,14 +170,14 @@ async function groqChat(prompt) {
       tokenField: 'max_completion_tokens',
       // Some Groq reasoning models reject custom temperature values.
       temperature: null,
-    }, prompt);
+    }, prompt, systemPrompt);
     if (result?.text) return result;
     if (result?.unavailable) return null;
   }
   return null;
 }
 
-async function geminiChat(prompt) {
+async function geminiChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) return null;
   // Discover models available to this exact API key instead of assuming a
@@ -220,7 +221,8 @@ async function geminiChat(prompt) {
           'x-goog-api-key': key.trim(),
         },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: `${AI_SYSTEM_PROMPT}\n\n${prompt}` }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: 900, temperature: 0.6 },
         }),
       }
@@ -243,7 +245,7 @@ async function geminiChat(prompt) {
   return null;
 }
 
-async function huggingfaceChat(prompt) {
+async function huggingfaceChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   // Hugging Face Inference Providers can consume paid account credits.
   // Keep it disabled unless the owner explicitly opts in after checking billing.
   if (process.env.HF_ALLOW_BILLABLE_INFERENCE !== 'true') return null;
@@ -256,10 +258,10 @@ async function huggingfaceChat(prompt) {
     baseUrl: 'https://router.huggingface.co/v1',
     model: process.env.HF_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
     source: 'huggingface',
-  }, prompt);
+  }, prompt, systemPrompt);
 }
 
-async function openrouterChat(prompt, { paid = false } = {}) {
+async function openrouterChat(prompt, { paid = false, systemPrompt = AI_SYSTEM_PROMPT } = {}) {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return null;
 
@@ -274,7 +276,7 @@ async function openrouterChat(prompt, { paid = false } = {}) {
     baseUrl: 'https://openrouter.ai/api/v1',
     model: paid ? process.env.OPENROUTER_MODEL : 'openrouter/free',
     source: paid ? 'openrouter-paid' : 'openrouter-free',
-  }, prompt);
+  }, prompt, systemPrompt);
 }
 
 export async function GET() {
@@ -348,6 +350,10 @@ export async function POST(request) {
 
 
     const clipped = prompt.slice(0, PROMPT_LIMIT);
+    // JARVIS principles are trusted server-side system instructions, never client-supplied prompt text.
+    const systemPrompt = body?.assistant === 'jarvis'
+      ? `${AI_SYSTEM_PROMPT}\n\n${JARVIS_CORE_PRINCIPLES}\n\nYou are JARVIS inside QuickToolBox. Reply in the user's language. Never claim an action was performed unless a connected, authorized tool confirms it. This chat endpoint is read-only.`
+      : AI_SYSTEM_PROMPT;
     // Free-first order. OpenRouter's free router only selects free models.
     // Paid OpenAI / custom OpenRouter models require an explicit opt-in.
     // If the optional paid OpenAI route is enabled, try it first. A 429 or
@@ -358,15 +364,15 @@ export async function POST(request) {
       ['openai-paid', openaiChat],
       ['gemini', geminiChat],
       ['groq', groqChat],
-      ['openrouter-free', prompt => openrouterChat(prompt)],
+      ['openrouter-free', (prompt, systemPrompt) => openrouterChat(prompt, { systemPrompt })],
       ['huggingface', huggingfaceChat],
-      ['openrouter-paid', prompt => openrouterChat(prompt, { paid: true })],
+      ['openrouter-paid', (prompt, systemPrompt) => openrouterChat(prompt, { paid: true, systemPrompt })],
     ];
     const providerFailures = [];
 
     for (const [provider, run] of runners) {
       try {
-        const result = await run(clipped);
+        const result = await run(clipped, systemPrompt);
         if (result?.text) return NextResponse.json(result, { headers: rateHeaders(limit) });
       } catch (error) {
         const details = errorDetails(error);
