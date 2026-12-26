@@ -188,7 +188,7 @@ export default function JarvisPage() {
     <div className="jarvis-bg-grid" aria-hidden="true" />
     <header className="jarvis-header">
       <Link href="/" className="jarvis-brand"><span className="jarvis-brand-mark">Q</span><span>QuickToolBox <b>JARVIS</b></span></Link>
-      <div className="jarvis-header-right"><span className="jarvis-secure"><i /> {copy ? 'সুরক্ষিত সেশন' : 'Secure session'}</span><label className="jarvis-language"><span>◉</span><select aria-label="Interface language" value={lang} onChange={e=>setLang(e.target.value)}><option value="bn">বাংলা</option><option value="en">English</option></select></label></div>
+      <div className="jarvis-header-right"><Link className="jarvis-autonomy-link" href="/jarvis/autonomy">JARVIS 3.0 Center ↗</Link><span className="jarvis-secure"><i /> {copy ? 'সুরক্ষিত সেশন' : 'Secure session'}</span><label className="jarvis-language"><span>◉</span><select aria-label="Interface language" value={lang} onChange={e=>setLang(e.target.value)}><option value="bn">বাংলা</option><option value="en">English</option></select></label></div>
     </header>
 
     <section className="jarvis-hero">
