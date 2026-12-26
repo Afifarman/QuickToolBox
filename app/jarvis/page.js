@@ -154,8 +154,8 @@ export default function JarvisPage() {
     }
     setBusy(true);
     try {
-      const prompt = JARVIS_CORE_PRINCIPLES + '\n\nYou are JARVIS inside QuickToolBox. Reply in the same language, Bangla or English. You may explain these site pages: ' + tools.map(x=>x.title).join(', ') + '. You may only navigate after the user explicitly asks and approves the permission dialog. Never claim to change, delete, upload, convert or submit data. Never control the PC, external browser, files, accounts or external services. Conversation: ' + history.map(x=>x.role+': '+x.content).join('\n') + '\nJARVIS:';
-      const response = await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+      const prompt = 'You are JARVIS inside QuickToolBox. Reply in the same language, Bangla or English. You may explain these site pages: ' + tools.map(x=>x.title).join(', ') + '. You may only navigate after the user explicitly asks and approves the permission dialog. Never claim to change, delete, upload, convert or submit data. Never control the PC, external browser, files, accounts or external services. Conversation: ' + history.map(x=>x.role+': '+x.content).join('\n') + '\nJARVIS:';
+      const response = await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,assistant:'jarvis'})});
       const data = await response.json().catch(()=>({}));
       if (!response.ok || !data.text || !data.source || data.source === 'local') throw new Error(data.error || (copy ? 'AI service পাওয়া যাচ্ছে না।' : 'AI service unavailable.'));
       setMessages(current=>current.concat({id:makeId(),role:'assistant',content:data.text}));
