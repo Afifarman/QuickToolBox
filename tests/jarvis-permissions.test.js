@@ -100,13 +100,14 @@ test('lists saved items with stable UUIDs and removes only the requested saved r
 });
 
 test('lists history entries with stable IDs and deletes by exact ID', () => {
+  const secondUuid = '123e4567-e89b-42d3-a456-426614174001';
   const rows = [{ slug:'student-tools', title:'Student Tools' }, { slug:'json-formatter', id:uuid }];
-  const identified = ensureJarvisLocalRecordIds('history', rows, () => uuid);
-  assert.deepEqual(identified.map(item => item.id), [uuid, uuid]);
+  const identified = ensureJarvisLocalRecordIds('history', rows, () => secondUuid);
+  assert.deepEqual(identified.map(item => item.id), [secondUuid, uuid]);
   const removed = removeJarvisLocalRecord('history', identified, uuid);
   assert.equal(removed.removed, true);
   assert.equal(removed.records.length, 1);
-  assert.equal(removed.records[0].slug, 'json-formatter');
+  assert.equal(removed.records[0].slug, 'student-tools');
 });
 
 test('deletes an exact favorite slug and preserves unrelated favorites', () => {
@@ -174,4 +175,21 @@ test('expired approval tickets are rejected by the database consume predicate', 
   });
   assert.equal(result, false);
   assert.equal(requestedExpiry, `gt.${now.toISOString()}`);
+});
+
+
+test('repairs duplicate saved/history IDs and refuses ambiguous deletes', () => {
+  const duplicateRows = [{ id:uuid, title:'A' }, { id:uuid, title:'B' }];
+  let next = 0;
+  const uniqueRows = ensureJarvisLocalRecordIds('saved_item', duplicateRows, () => {
+    next += 1;
+    return next === 1 ? '123e4567-e89b-42d3-a456-426614174001' : '123e4567-e89b-42d3-a456-426614174002';
+  });
+  assert.notEqual(uniqueRows[0].id, uniqueRows[1].id);
+  assert.equal(removeJarvisLocalRecord('saved_item', duplicateRows, uuid).removed, false);
+});
+
+test('normalizes duplicate favorites and refuses ambiguous direct favorite deletion', () => {
+  assert.deepEqual(ensureJarvisLocalRecordIds('favorite', ['unit-converter','unit-converter','json-formatter']), ['unit-converter','json-formatter']);
+  assert.equal(removeJarvisLocalRecord('favorite', ['unit-converter','unit-converter'], 'unit-converter').removed, false);
 });
