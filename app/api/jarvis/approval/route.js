@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { SUPABASE_URL } from '../../../../lib/supabase/config';
 import { getAuthenticatedUser } from '../../../../lib/security/auth';
 import { fingerprintJarvisAction, normalizeJarvisAction, signJarvisApproval, verifyJarvisApproval, JARVIS_APPROVAL_TTL_MS, getJarvisServiceRoleKey } from '../../../../lib/jarvis-permissions';
+import { consumeJarvisApprovalTicket } from '../../../../lib/jarvis-ticket-store';
 
 export const runtime = 'nodejs';
 
@@ -29,19 +30,6 @@ async function saveTicket(row, headers) {
   return response.ok;
 }
 
-async function consumeTicket(id, userId, headers) {
-  const params = new URLSearchParams({
-    id:`eq.${id}`, user_id:`eq.${userId}`, consumed_at:'is.null',
-    expires_at:`gt.${new Date().toISOString()}`,
-  });
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/jarvis_approval_tickets?${params}`, {
-    method:'PATCH', headers:{ ...headers, Prefer:'return=representation' },
-    body:JSON.stringify({ consumed_at:new Date().toISOString() }), cache:'no-store',
-  });
-  if (!response.ok) return false;
-  const rows = await response.json().catch(()=>[]);
-  return Array.isArray(rows) && rows.length === 1;
-}
 
 export async function POST(request) {
   if (!hasSameOrigin(request)) return jsonError('Cross-origin request blocked.', 403);
@@ -74,7 +62,7 @@ export async function POST(request) {
 
   const payload = verifyJarvisApproval(body.ticket, secret);
   if (!payload || payload.sub !== user.id || payload.fp !== fingerprint) return jsonError('Approval ticket is invalid, expired, or for a different action.', 403);
-  const consumed = await consumeTicket(payload.id, user.id, headers).catch(()=>false);
+  const consumed = await consumeJarvisApprovalTicket({ id:payload.id, userId:user.id, headers, supabaseUrl:SUPABASE_URL }).catch(()=>false);
   if (!consumed) return jsonError('Approval ticket has already been used or expired.', 409);
 
   return NextResponse.json({ ok:true, authorized:true, actionType:action.type, target:action.target, ticketConsumed:true, executor:'not_configured' }, { headers:{ 'Cache-Control':'no-store' } });
