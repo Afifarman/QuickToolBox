@@ -13,6 +13,9 @@ Each candidate receives a transparent 0–100 prioritization proxy: repository p
 4. Safety: inspect license, maintenance, privacy, file handling, dependency health, and mobile support.
 5. Delivery: propose scope, cost, risk, acceptance tests, and a feature-branch/Preview plan.
 
+## Scheduled research
+A GitHub Actions workflow runs weekly (Monday 03:00 UTC) and supports manual dispatch. It writes Markdown and JSON reports as a 30-day workflow artifact only; it does not commit back to the repository, create issues, or modify application data. The workflow has `contents: read` permission.
+
 ## Safety boundaries
 - Research is read-only and user-triggered; GitHub API calls use no token and no paid service.
 - Public repository metadata is untrusted input; rendered descriptions are plain text.
