@@ -270,7 +270,9 @@ footer:not(.jarvis-footer):not(.pg-footer){
   .qt-site-mark{width:36px!important;height:36px!important}
   .qt-site-nav{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 0 5px}
   .qt-site-nav::-webkit-scrollbar{display:none}
-  .qt-site-nav a{min-height:37px;padding-inline:11px!important;font-size:11px!important}
+  /* Keep every primary destination reachable on small screens. Earlier global
+     mobile rules hid the first links; the nav is horizontally scrollable. */
+  .qt-site-nav a{display:inline-flex!important;flex:0 0 auto;min-height:37px;padding-inline:11px!important;font-size:11px!important}
   .jarvis-tools-panel{position:static}
 }
 @media(max-width:420px){
