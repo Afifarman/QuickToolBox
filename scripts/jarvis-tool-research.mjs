@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const groups = [
-  { category: 'PDF & Documents', query: 'pdf tools stars:>100', packages: ['pdf-lib','pdfjs-dist','jspdf','pdfkit'], tag: 'pdf', allowed: ['pdf','pdf-generation','pdf-conversion'] },
-  { category: 'Image & Media', query: 'image compression OR image converter stars:>100', packages: ['sharp','browser-image-compression','compressorjs','jimp'], tag: 'image-processing', allowed: ['image-processing'] },
-  { category: 'SEO & Web', query: 'seo tools OR sitemap generator stars:>100', packages: ['sitemap','next-sitemap','robots-parser','metascraper'], tag: 'seo', allowed: ['seo'] },
-  { category: 'Developer Utilities', query: 'developer tools OR json formatter stars:>100', packages: ['prettier','ajv','json5','jsonrepair'], tag: 'json', allowed: ['json'] },
-  { category: 'Education', query: 'education tools OR calculator tools stars:>50', packages: ['mathjs','katex','mathjax-full','fraction.js'], tag: 'math', allowed: ['math','mathematics'] },
+  { category: 'PDF & Documents', query: 'pdf tools stars:>100', npmQuery: 'pdf tools', tag: 'pdf', allowed: ['pdf','pdf-generation','pdf-conversion'] },
+  { category: 'Image & Media', query: 'image compression OR image converter stars:>100', npmQuery: 'image compression', tag: 'image-processing', allowed: ['image-processing'] },
+  { category: 'SEO & Web', query: 'seo tools OR sitemap generator stars:>100', npmQuery: 'seo sitemap', tag: 'seo', allowed: ['seo'] },
+  { category: 'Developer Utilities', query: 'developer tools OR json formatter stars:>100', npmQuery: 'json formatter', tag: 'json', allowed: ['json'] },
+  { category: 'Education', query: 'education tools OR calculator tools stars:>50', npmQuery: 'math calculator', tag: 'math', allowed: ['math','mathematics'] },
 ];
 const headers = { 'User-Agent': 'QuickToolBox-JARVIS-Research/1.0', Accept: 'application/json' };
 async function getJson(url) { const response = await fetch(url, { headers, signal: AbortSignal.timeout(10000) }); if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); }
@@ -21,9 +21,21 @@ const results = await Promise.all(groups.map(async group => {
   tagUrl.searchParams.set('order', 'desc'); tagUrl.searchParams.set('sort', 'popular'); tagUrl.searchParams.set('inname', group.tag); tagUrl.searchParams.set('site', 'stackoverflow'); tagUrl.searchParams.set('pagesize', '100');
   const [gh, tags] = await Promise.allSettled([getJson(ghUrl), getJson(tagUrl)]);
   const repositories = gh.status === 'fulfilled' ? (gh.value.items || []).filter(repo => !repo.archived).map(repo => ({ name: repo.full_name, description: repo.description || '', url: repo.html_url, score: githubScore(repo) })).sort((a,b) => b.score.total - a.score.total) : [];
-  const packages = await Promise.all(group.packages.map(async name => { try { const data = await getJson('https://api.npmjs.org/downloads/point/last-month/' + encodeURIComponent(name)); return { name, url: 'https://www.npmjs.com/package/' + encodeURIComponent(name), monthlyDownloads: data.downloads ?? null }; } catch { return { name, url: 'https://www.npmjs.com/package/' + encodeURIComponent(name), monthlyDownloads: null }; } }));
+  let packages = [];
+  try {
+    const npmSearch = new URL('https://registry.npmjs.org/-/v1/search');
+    npmSearch.searchParams.set('text', group.npmQuery); npmSearch.searchParams.set('size', '8');
+    const npmResults = await getJson(npmSearch);
+    packages = await Promise.all((npmResults.objects || []).map(async entry => {
+      const pkg = entry.package; if (!pkg?.name) return null;
+      let monthlyDownloads = null;
+      try { const data = await getJson('https://api.npmjs.org/downloads/point/last-month/' + encodeURIComponent(pkg.name)); monthlyDownloads = data.downloads ?? null; } catch {}
+      return { name: pkg.name, description: pkg.description || '', version: pkg.version || '', url: pkg.links?.npm || 'https://www.npmjs.com/package/' + encodeURIComponent(pkg.name), monthlyDownloads };
+    }));
+    packages = packages.filter(Boolean);
+  } catch { packages = []; }
   const developerDemand = tags.status === 'fulfilled' ? (tags.value.items || []).filter(tag => group.allowed.includes(tag.name)).map(tag => ({ name: tag.name, questionCount: tag.count, url: 'https://stackoverflow.com/questions/tagged/' + encodeURIComponent(tag.name) })) : [];
-  return { category: group.category, github: { status: gh.status, items: repositories }, npm: { status: 'public-api', items: packages }, developerDemand: { status: tags.status, items: developerDemand } };
+  return { category: group.category, github: { status: gh.status, items: repositories }, npm: { status: packages.length ? 'ok' : 'unavailable', query: group.npmQuery, items: packages }, developerDemand: { status: tags.status, items: developerDemand } };
 }));
 let trends = { status: 'unavailable', region: 'BD', items: [] };
 try {
@@ -33,14 +45,14 @@ try {
   trends = { status: 'ok', region: 'BD', items: [...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0,15).map(match => { const read = tag => decode(match[1].match(new RegExp('<' + tag + '>([\\s\\S]*?)<\\/' + tag + '>'))?.[1] || ''); return { title: read('title'), traffic: read('ht:approx_traffic'), link: read('link') }; }).filter(item => item.title), note: 'Current trending topics only; not historical keyword volume or tool-specific demand.' };
 } catch (error) { trends.error = error.message; }
 const generatedAt = new Date().toISOString();
-const report = { generatedAt, region: 'BD', sources: ['GitHub public repository search', 'npm Downloads API last-month counts for curated category packages', 'Stack Exchange API exact Stack Overflow tag counts', 'Google Trends public Trending RSS'], googleTrendsApiNote: 'Official Google Trends API remains alpha/limited access; this report uses the public trending RSS feed only.', methodology: 'Do not equate package downloads, developer questions, GitHub stars or general trending searches with consumer traffic or direct tool demand.', results, trends };
+const report = { generatedAt, region: 'BD', sources: ['GitHub public repository search', 'npm Registry category search plus npm Downloads API last-month counts for returned packages', 'Stack Exchange API exact Stack Overflow tag counts', 'Google Trends public Trending RSS'], googleTrendsApiNote: 'Official Google Trends API remains alpha/limited access; this report uses the public trending RSS feed only.', methodology: 'Do not equate package downloads, developer questions, GitHub stars or general trending searches with consumer traffic or direct tool demand.', results, trends };
 await mkdir('artifacts', { recursive: true });
 await writeFile('artifacts/jarvis-tool-research.json', JSON.stringify(report, null, 2));
 const lines = ['# JARVIS Weekly Tool Research', '', 'Generated: ' + generatedAt, 'Region: Bangladesh', '', '> Multi-source evidence, not direct QuickToolBox visitor analytics. npm counts are package downloads, Stack Overflow counts are developer Q&A, GitHub metrics are community proxies, and Trends RSS is current-topic discovery.', ''];
 for (const group of results) {
   lines.push('## ' + group.category, '', '### GitHub projects', '');
   for (const item of group.github.items) lines.push('- [' + item.name + '](' + item.url + ') — score ' + item.score.total + '/100; stars ' + item.score.stars + '; forks ' + item.score.forks + '; license ' + item.score.license + '; updated ' + item.score.updatedDays + ' days ago.');
-  lines.push('', '### npm packages (last-month downloads)', '');
+  lines.push('', '### npm Registry search results (last-month downloads)', '');
   for (const item of group.npm.items) lines.push('- [' + item.name + '](' + item.url + ') — ' + (item.monthlyDownloads == null ? 'download count unavailable' : item.monthlyDownloads.toLocaleString() + ' downloads') + '.');
   lines.push('', '### Stack Overflow tags', '');
   for (const item of group.developerDemand.items) lines.push('- [' + item.name + '](' + item.url + ') — ' + item.questionCount.toLocaleString() + ' tagged questions.');
