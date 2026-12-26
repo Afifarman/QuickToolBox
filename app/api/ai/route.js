@@ -357,8 +357,7 @@ export async function POST(request) {
       : AI_SYSTEM_PROMPT;
     // Free-first order. OpenRouter's free router only selects free models.
     // Paid OpenAI / custom OpenRouter models require an explicit opt-in.
-    // If the optional paid OpenAI route is enabled, try it first. A 429 or
-    // provider outage then falls through to free Gemini/Groq/OpenRouter routes.
+    // Optional paid routes are attempted only after the free-tier routes.
     // Hugging Face remains opt-in because inference may consume paid credits.
     const runners = [
       // Free-tier providers first. Any custom or explicitly billable route is opt-in only.
