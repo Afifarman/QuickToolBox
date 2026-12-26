@@ -29,5 +29,5 @@ await writeFile('artifacts/jarvis-tool-research.json', JSON.stringify(report, nu
 const lines = ['# JARVIS Weekly Tool Research', '', 'Generated: ' + generatedAt, '', '> Popularity score is a GitHub community proxy, not user traffic or search volume. Validate licenses, privacy, security, and QuickToolBox overlap before proposing implementation.', ''];
 for (const group of results) { lines.push('## ' + group.category, ''); if (!group.items.length) lines.push('Source unavailable (HTTP ' + group.status + ').', ''); for (const item of group.items) lines.push('- [' + item.name + '](' + item.url + ') — score ' + item.score.total + '/100; ★ ' + item.score.stars + '; forks ' + item.score.forks + '; license ' + item.score.license + '; updated ' + item.score.updatedDays + ' days ago. ' + item.description, ''); }
 lines.push('## Approval boundary', '', 'This report is research only. It does not install tools, change code, add dependencies, write application data, or deploy to Production. Owner approval is required before implementation.');
-await writeFile('artifacts/jarvis-tool-research.md', lines.join('\\n'));
+await writeFile('artifacts/jarvis-tool-research.md', lines.join('\n'));
 console.log(JSON.stringify({ generatedAt, groups: results.length, projects: results.reduce((sum, group) => sum + group.items.length, 0) }));
