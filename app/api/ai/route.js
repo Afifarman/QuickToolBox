@@ -100,7 +100,8 @@ async function openaiCompatibleChat({ key, baseUrl, model, source, tokenField = 
 }
 
 async function omniRouteChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
-  if (!getOmniRouteConfig()) return null;
+  // A custom gateway may be billable. Never call it unless the owner explicitly opts in.
+  if (process.env.ENABLE_PAID_AI_FALLBACK !== 'true' || !getOmniRouteConfig()) return null;
   const result = await requestOmniRouteChat({
     messages: [
       { role: 'system', content: systemPrompt },
@@ -360,13 +361,14 @@ export async function POST(request) {
     // provider outage then falls through to free Gemini/Groq/OpenRouter routes.
     // Hugging Face remains opt-in because inference may consume paid credits.
     const runners = [
-      ['omniroute', omniRouteChat],
-      ['openai-paid', openaiChat],
+      // Free-tier providers first. Any custom or explicitly billable route is opt-in only.
       ['gemini', geminiChat],
       ['groq', groqChat],
       ['openrouter-free', (prompt, systemPrompt) => openrouterChat(prompt, { systemPrompt })],
-      ['huggingface', huggingfaceChat],
-      ['openrouter-paid', (prompt, systemPrompt) => openrouterChat(prompt, { paid: true, systemPrompt })],
+      ['omniroute-opt-in', omniRouteChat],
+      ['openai-paid-opt-in', openaiChat],
+      ['huggingface-opt-in', huggingfaceChat],
+      ['openrouter-paid-opt-in', (prompt, systemPrompt) => openrouterChat(prompt, { paid: true, systemPrompt })],
     ];
     const providerFailures = [];
 
