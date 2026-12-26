@@ -6,7 +6,6 @@ import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../../lib/jarvis-local-records';
 import './jarvis.css';
-import { JARVIS_CORE_PRINCIPLES } from '../../lib/jarvis-principles';
 
 const TOOLS = [
   { title:'Student Tools', detail:'Study, diploma, ICT, career and results', href:'/student-tools', icon:'🎓', words:['student','study','স্টুডেন্ট','শিক্ষার্থী','পড়াশোনা','ডিপ্লোমা','engineering','ict','career','result checker'] },
