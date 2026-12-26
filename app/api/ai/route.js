@@ -170,7 +170,7 @@ async function groqChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
       tokenField: 'max_completion_tokens',
       // Some Groq reasoning models reject custom temperature values.
       temperature: null,
-    }, prompt);
+    }, prompt, systemPrompt);
     if (result?.text) return result;
     if (result?.unavailable) return null;
   }
@@ -258,7 +258,7 @@ async function huggingfaceChat(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
     baseUrl: 'https://router.huggingface.co/v1',
     model: process.env.HF_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
     source: 'huggingface',
-  }, prompt);
+  }, prompt, systemPrompt);
 }
 
 async function openrouterChat(prompt, { paid = false, systemPrompt = AI_SYSTEM_PROMPT } = {}) {
