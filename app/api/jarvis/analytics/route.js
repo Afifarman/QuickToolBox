@@ -6,15 +6,36 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const GA_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
+const GOOGLE_REQUEST_TIMEOUT_MS = 8000;
+const EXCLUDED_TOOL_PATHS = new Set([
+  '/', '/jarvis', '/login', '/signup', '/register', '/reset-password',
+  '/dashboard', '/profile', '/settings', '/history', '/favorites', '/saved',
+  '/about', '/contact', '/privacy', '/terms', '/cookies', '/blog',
+]);
 let cachedToken = null;
 
 function base64url(value) {
   return Buffer.from(value).toString('base64url');
 }
 
+function metric(row, index) {
+  return Number(row?.metricValues?.[index]?.value || 0);
+}
+
+function normalizePath(value) {
+  if (typeof value !== 'string' || !value.startsWith('/')) return '';
+  return value.split('?')[0].replace(/\/$/, '') || '/';
+}
+
+function isToolPath(value) {
+  const path = normalizePath(value);
+  if (!path || EXCLUDED_TOOL_PATHS.has(path)) return false;
+  return !['/admin', '/api', '/auth'].some((prefix) => path === prefix || path.startsWith(prefix + '/'));
+}
+
 async function getAccessToken() {
   const email = process.env.GA4_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = process.env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  const privateKey = process.env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
   if (!email || !privateKey) throw new Error('GA4 service account credentials are not configured.');
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60000) return cachedToken.value;
 
@@ -41,6 +62,7 @@ async function getAccessToken() {
       assertion,
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS),
   });
   const token = await response.json().catch(() => ({}));
   if (!response.ok || !token.access_token) throw new Error('Google Analytics authorization failed.');
@@ -54,30 +76,34 @@ async function runReport(propertyId, token, body) {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
+    signal: AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error?.message || 'Google Analytics report request failed.');
   return result;
 }
 
-function metric(row, index) {
-  return Number(row.metricValues?.[index]?.value || 0);
-}
-
 export async function GET(request) {
   const { user } = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: 'Sign in is required to view website analytics.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  if (!user) return NextResponse.json(
+    { error: 'Sign in is required to view website analytics.', code: 'LOGIN_REQUIRED' },
+    { status: 401, headers: { 'Cache-Control': 'no-store' } },
+  );
 
   const admins = String(process.env.ADMIN_EMAILS || '').split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
   if (!user.email || !admins.includes(user.email.toLowerCase())) {
-    return NextResponse.json({ error: 'Only the configured QuickToolBox administrator can view visitor analytics.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      { error: 'Only the configured QuickToolBox administrator can view visitor analytics.', code: 'ADMIN_REQUIRED' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 
   const propertyId = String(process.env.GA4_PROPERTY_ID || '').replace(/^properties\//, '');
   if (!/^\d+$/.test(propertyId) || !process.env.GA4_SERVICE_ACCOUNT_EMAIL || !process.env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY) {
     return NextResponse.json({
       configured: false,
-      error: 'GA4 is not connected yet. Configure GA4_PROPERTY_ID, GA4_SERVICE_ACCOUNT_EMAIL and GA4_SERVICE_ACCOUNT_PRIVATE_KEY, and grant the service account Viewer access to the GA4 property.',
+      code: 'GA4_NOT_CONFIGURED',
+      error: 'GA4 is not connected yet. Configure the GA4 property and server-side service account, then grant the service account Viewer access.',
     }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 
@@ -87,7 +113,10 @@ export async function GET(request) {
   try {
     const token = await getAccessToken();
     const dateRange = [{ startDate: (days - 1) + 'daysAgo', endDate: 'today' }];
-    const [dailyReport, totalsReport, toolsReport] = await Promise.all([
+    const toolEventFilter = {
+      filter: { fieldName: 'eventName', stringFilter: { matchType: 'EXACT', value: 'tool_open' } },
+    };
+    const [dailyReport, totalsReport, toolsReport, toolTotalsReport] = await Promise.all([
       runReport(propertyId, token, {
         dateRanges: dateRange,
         dimensions: [{ name: 'date' }],
@@ -103,11 +132,14 @@ export async function GET(request) {
         dateRanges: dateRange,
         dimensions: [{ name: 'pagePath' }],
         metrics: [{ name: 'eventCount' }],
-        dimensionFilter: {
-          filter: { fieldName: 'eventName', stringFilter: { matchType: 'EXACT', value: 'tool_open' } },
-        },
+        dimensionFilter: toolEventFilter,
         orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
         limit: 10,
+      }),
+      runReport(propertyId, token, {
+        dateRanges: dateRange,
+        metrics: [{ name: 'eventCount' }],
+        dimensionFilter: toolEventFilter,
       }),
     ]);
 
@@ -123,29 +155,33 @@ export async function GET(request) {
       };
     });
 
-    const totalRow = totalsReport.rows?.[0];
+    const totalRow = totalsReport.rows?.[0] || {};
     const totals = {
-      visitors: metric(totalRow || {}, 0),
-      pageViews: metric(totalRow || {}, 1),
-      sessions: metric(totalRow || {}, 2),
+      visitors: metric(totalRow, 0),
+      pageViews: metric(totalRow, 1),
+      sessions: metric(totalRow, 2),
     };
 
     const popularTools = (toolsReport.rows || []).map((row) => ({
-      path: row.dimensionValues?.[0]?.value || 'Unknown',
+      path: normalizePath(row.dimensionValues?.[0]?.value),
       opens: metric(row, 0),
-    })).filter((row) => row.path && row.path !== '/' && !['/jarvis', '/login', '/dashboard'].includes(row.path));
+    })).filter((row) => isToolPath(row.path));
 
     return NextResponse.json({
       configured: true,
       rangeDays: days,
       generatedAt: new Date().toISOString(),
-      totals: { ...totals, toolOpens: popularTools.reduce((sum, item) => sum + item.opens, 0) },
+      totals: { ...totals, toolOpens: metric(toolTotalsReport.rows?.[0], 0) },
       daily,
       popularTools,
     }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
     return NextResponse.json({
-      error: error instanceof Error ? error.message : 'Could not load Google Analytics reports.',
+      error: timedOut
+        ? 'Google Analytics did not respond in time. Please refresh and try again.'
+        : (error instanceof Error ? error.message : 'Could not load Google Analytics reports.'),
+      code: timedOut ? 'GA4_TIMEOUT' : 'GA4_REPORT_FAILED',
     }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
 }
