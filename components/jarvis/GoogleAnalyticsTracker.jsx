@@ -7,7 +7,13 @@ const CONSENT_KEY = 'qtb_analytics_consent_v1';
 const NON_TOOL_PATHS = new Set([
   '/', '/jarvis', '/login', '/signup', '/register', '/reset-password',
   '/dashboard', '/profile', '/settings', '/history', '/favorites', '/saved',
+  '/about', '/contact', '/privacy', '/terms', '/cookies', '/blog',
 ]);
+
+function isToolPath(pathname) {
+  if (!pathname || NON_TOOL_PATHS.has(pathname)) return false;
+  return !['/admin', '/api', '/auth'].some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+}
 
 function startAnalytics(measurementId) {
   if (typeof window === 'undefined' || window.__qtbGaStarted) return;
@@ -47,16 +53,23 @@ export default function GoogleAnalyticsTracker({ measurementId = '' }) {
     if (!measurementId || consent !== 'granted' || typeof window === 'undefined') return;
     startAnalytics(measurementId);
     if (typeof window.gtag !== 'function') return;
+
     const pagePath = pathname || '/';
+    // React Strict Mode may replay effects on mount; emit one event per path transition.
+    if (window.__qtbGaLastTrackedPath === pagePath) return;
+    window.__qtbGaLastTrackedPath = pagePath;
+    const pageLocation = window.location.origin + pagePath;
+
     window.gtag('event', 'page_view', {
       page_title: document.title,
-      page_location: window.location.origin + pagePath,
+      page_location: pageLocation,
       page_path: pagePath,
     });
-    if (!NON_TOOL_PATHS.has(pagePath) && !pagePath.startsWith('/admin/')) {
+    if (isToolPath(pagePath)) {
       window.gtag('event', 'tool_open', {
         tool_path: pagePath,
         page_path: pagePath,
+        page_location: pageLocation,
         page_title: document.title,
       });
     }
