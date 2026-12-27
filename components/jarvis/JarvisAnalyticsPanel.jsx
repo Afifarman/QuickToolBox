@@ -37,13 +37,18 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
   useEffect(() => { refresh(); }, [refresh]);
 
   const maxPageViews = Math.max(1, ...(data?.daily || []).map((item) => item.pageViews));
+  const maxVisitors = Math.max(1, ...(data?.daily || []).map((item) => item.visitors));
   const accessMessage = errorCode === 'LOGIN_REQUIRED'
     ? (isBn ? 'Visitor Analytics দেখতে Admin অ্যাকাউন্টে লগইন করুন।' : 'Sign in with the administrator account to view visitor analytics.')
     : errorCode === 'ADMIN_REQUIRED'
       ? (isBn ? 'এই Analytics শুধু অনুমোদিত QuickToolBox Admin দেখতে পারবেন।' : 'Visitor analytics is available only to an approved QuickToolBox admin.')
       : errorCode === 'VERCEL_ANALYTICS_NOT_CONFIGURED'
-        ? (isBn ? 'Vercel Analytics চালু আছে। JARVIS-এর সঙ্গে নিরাপদ সংযোগ করতে Preview Environment-এ VERCEL_API_TOKEN যোগ করতে হবে।' : 'Vercel Analytics is enabled. Add VERCEL_API_TOKEN to the Preview environment to connect it securely to JARVIS.')
-        : error;
+        ? (isBn ? 'Vercel Web Analytics চালু আছে। JARVIS-এর সঙ্গে সংযোগ করতে Vercel-এর Preview Environment-এ Sensitive VERCEL_TOKEN যোগ করতে হবে।' : 'Vercel Web Analytics is enabled. Add a sensitive VERCEL_TOKEN to the Vercel Preview environment to connect JARVIS.')
+        : errorCode === 'VERCEL_TOKEN_PERMISSION_ERROR'
+          ? (isBn ? 'VERCEL_TOKEN যাচাই হয়নি অথবা Analytics পড়ার অনুমতি নেই। Token-এর read access ও Project access পরীক্ষা করুন।' : 'VERCEL_TOKEN is invalid or lacks permission to read this project’s Web Analytics.')
+          : errorCode === 'VERCEL_ANALYTICS_PLAN_LIMIT'
+            ? (isBn ? 'বর্তমান Vercel Plan-এ নির্বাচিত সময়ের Analytics পাওয়া যাচ্ছে না।' : 'The selected analytics range is not available on the current Vercel plan.')
+            : error;
 
   return (
     <section className="jarvis-analytics" aria-labelledby="jarvis-analytics-title">
@@ -51,7 +56,7 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
         <div>
           <span className="jarvis-eyebrow">LIVE VISITOR DATA · VERCEL WEB ANALYTICS</span>
           <h2 id="jarvis-analytics-title">Visitor Analytics</h2>
-          <p>{isBn ? 'প্রকৃত Unique Visitor ও Page View-এর পরিসংখ্যান।' : 'Verified unique visitors and page-view statistics.'}</p>
+          <p>{isBn ? 'প্রতিদিনের Unique Visitor ও Page View-এর পরিসংখ্যান।' : 'Daily unique visitors and page-view statistics.'}</p>
         </div>
         <div className="jarvis-analytics-actions">
           <select aria-label={isBn ? 'তারিখের পরিসর' : 'Date range'} value={range} onChange={(event) => setRange(Number(event.target.value))}>
@@ -67,12 +72,24 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
       {data && (
         <>
           <div className="jarvis-analytics-metrics">
-            <article><strong>{number(data.totals.visitors)}</strong><span>{isBn ? 'Unique Visitor' : 'Unique visitors'}</span></article>
-            <article><strong>{number(data.totals.pageViews)}</strong><span>{isBn ? 'Page Views' : 'Page views'}</span></article>
+            <article><strong>{number(data.totals.visitorDays)}</strong><span>{isBn ? 'Visitor-days (দৈনিক Unique Visitor-এর যোগফল)' : 'Visitor-days (sum of daily unique visitors)'}</span></article>
+            <article><strong>{number(data.totals.pageViews)}</strong><span>{isBn ? 'মোট Page Views' : 'Total page views'}</span></article>
           </div>
           <div className="jarvis-analytics-grid">
             <div className="jarvis-analytics-card">
-              <div className="jarvis-analytics-card-head"><h3>{isBn ? 'প্রতিদিনের Page View' : 'Daily page views'}</h3><span>{isBn ? 'Vercel Analytics' : 'Vercel Analytics'}</span></div>
+              <div className="jarvis-analytics-card-head"><h3>{isBn ? 'প্রতিদিনের Unique Visitor' : 'Daily unique visitors'}</h3><span>{isBn ? 'Vercel Analytics' : 'Vercel Analytics'}</span></div>
+              <div className="jarvis-analytics-bars">
+                {data.daily.map((item) => (
+                  <div className="jarvis-analytics-bar-col" key={item.date} title={item.date + ': ' + item.visitors}>
+                    <b>{item.visitors ? number(item.visitors) : ''}</b>
+                    <div className="jarvis-analytics-bar-track"><i style={{ height: Math.max(3, item.visitors / maxVisitors * 100) + '%' }} /></div>
+                    <small>{item.label}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="jarvis-analytics-card">
+              <div className="jarvis-analytics-card-head"><h3>{isBn ? 'প্রতিদিনের Page Views' : 'Daily page views'}</h3><span>{isBn ? 'Vercel Analytics' : 'Vercel Analytics'}</span></div>
               <div className="jarvis-analytics-bars">
                 {data.daily.map((item) => (
                   <div className="jarvis-analytics-bar-col" key={item.date} title={item.date + ': ' + item.pageViews}>
@@ -84,7 +101,7 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
               </div>
             </div>
           </div>
-          <p className="jarvis-analytics-foot">{isBn ? 'Unique Visitor = নির্বাচিত সময়ের মধ্যে আলাদা visitor_id। Page View আলাদা গণনা।' : 'Unique visitors are distinct visitor_id values within the selected date range. Page views are counted separately.'}</p>
+          <p className="jarvis-analytics-foot">{isBn ? 'গোপনীয়তার জন্য Vercel-এর visitor ID প্রতিদিন reset হয়। তাই Visitor-days হলো প্রতিদিনের Unique Visitor-এর যোগফল; পুরো সময়জুড়ে আলাদা ব্যক্তির সংখ্যা নয়।' : 'Vercel resets visitor identifiers daily for privacy. Visitor-days is the sum of daily unique visitors, not a cross-day count of distinct people.'}</p>
         </>
       )}
       {!data && !loading && !error && <p className="jarvis-analytics-muted">{isBn ? 'Analytics সংযোগ প্রয়োজন।' : 'Analytics connection required.'}</p>}
