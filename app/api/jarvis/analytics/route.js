@@ -12,6 +12,7 @@ const EXCLUDED_TOOL_PATHS = new Set([
   '/dashboard', '/profile', '/settings', '/history', '/favorites', '/saved',
   '/about', '/contact', '/privacy', '/terms', '/cookies', '/blog',
 ]);
+const EXCLUDED_TOOL_PREFIXES = ['/about', '/contact', '/privacy', '/terms', '/cookies', '/blog', '/category', '/categories', '/search', '/pricing', '/faq', '/help'];
 let cachedToken = null;
 
 function base64url(value) {
@@ -30,6 +31,8 @@ function normalizePath(value) {
 function isToolPath(value) {
   const path = normalizePath(value);
   if (!path || EXCLUDED_TOOL_PATHS.has(path)) return false;
+  const excluded = [...EXCLUDED_TOOL_PATHS, ...EXCLUDED_TOOL_PREFIXES];
+  if (excluded.some((prefix) => path === prefix || path.startsWith(prefix + '/'))) return false;
   return !['/admin', '/api', '/auth'].some((prefix) => path === prefix || path.startsWith(prefix + '/'));
 }
 
