@@ -7,6 +7,7 @@ const number = (value) => new Intl.NumberFormat('en-US').format(Number(value || 
 export default function JarvisAnalyticsPanel({ language = 'bn' }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState(30);
   const isBn = language === 'bn';
@@ -15,12 +16,18 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
     setLoading(true);
     try {
       const response = await fetch('/api/jarvis/analytics?days=' + range, { cache: 'no-store' });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Analytics could not be loaded.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || 'Analytics could not be loaded.');
+        error.code = result.code || (response.status === 401 ? 'LOGIN_REQUIRED' : response.status === 403 ? 'ADMIN_REQUIRED' : '');
+        throw error;
+      }
       setData(result);
       setError('');
+      setErrorCode('');
     } catch (err) {
       setError(err?.message || 'Analytics is unavailable.');
+      setErrorCode(err?.code || '');
       setData(null);
     } finally {
       setLoading(false);
@@ -31,6 +38,13 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
 
   const maxVisitors = Math.max(1, ...(data?.daily || []).map((item) => item.visitors));
   const maxTools = Math.max(1, ...(data?.popularTools || []).map((item) => item.opens));
+  const accessMessage = errorCode === 'LOGIN_REQUIRED'
+    ? (isBn ? 'Visitor Analytics দেখতে Admin অ্যাকাউন্টে লগইন করুন।' : 'Sign in with the administrator account to view visitor analytics.')
+    : errorCode === 'ADMIN_REQUIRED'
+      ? (isBn ? 'এই Analytics শুধু অনুমোদিত QuickToolBox Admin দেখতে পারবেন।' : 'Visitor analytics is available only to an approved QuickToolBox admin.')
+      : errorCode === 'GA4_NOT_CONFIGURED'
+        ? (isBn ? 'GA4 সংযোগ এখনো সম্পূর্ণ হয়নি। Preview Environment-এ প্রয়োজনীয় সেটআপ করুন।' : 'GA4 is not configured yet. Complete the Preview environment setup.')
+        : error;
 
   return (
     <section className="jarvis-analytics" aria-labelledby="jarvis-analytics-title">
@@ -49,7 +63,7 @@ export default function JarvisAnalyticsPanel({ language = 'bn' }) {
         </div>
       </div>
 
-      {error && <div className="jarvis-analytics-notice" role="status">{error}</div>}
+      {error && <div className="jarvis-analytics-notice" role="status">{accessMessage}</div>}
       {loading && !data && <p className="jarvis-analytics-muted">{isBn ? 'Analytics লোড হচ্ছে…' : 'Loading analytics…'}</p>}
       {data && (
         <>
