@@ -2,6 +2,8 @@ name: JARVIS Website Monitoring
 
 on:
   push:
+    branches: ['feat/jarvis-*']
+  pull_request:
     branches: [feat/jarvis-website-monitoring]
   schedule:
     - cron: '*/30 * * * *'
