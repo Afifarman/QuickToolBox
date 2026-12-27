@@ -9,9 +9,11 @@ const NON_TOOL_PATHS = new Set([
   '/dashboard', '/profile', '/settings', '/history', '/favorites', '/saved',
   '/about', '/contact', '/privacy', '/terms', '/cookies', '/blog',
 ]);
+const NON_TOOL_PREFIXES = ['/about', '/contact', '/privacy', '/terms', '/cookies', '/blog', '/category', '/categories', '/search', '/pricing', '/faq', '/help'];
 
 function isToolPath(pathname) {
   if (!pathname || NON_TOOL_PATHS.has(pathname)) return false;
+  if ([...NON_TOOL_PATHS, ...NON_TOOL_PREFIXES].some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'))) return false;
   return !['/admin', '/api', '/auth'].some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
 }
 
