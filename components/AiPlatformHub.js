@@ -55,12 +55,13 @@ export default function AiPlatformHub() {
         <div className={styles.heroActions}><a href="#directory" className={styles.primaryButton}>Explore directory <span>↘</span></a><a href="#models" className={styles.textButton}>Browse AI models ↗</a></div>
         <div className={styles.trustLine}><span>✓ Curated listings</span><span>✓ Official links</span><span>✓ Free & paid filters</span></div>
       </div>
-      <div className={styles.heroVisual} aria-hidden="true">
-        <div className={`${styles.orbit} ${styles.orbitOne}`}></div><div className={`${styles.orbit} ${styles.orbitTwo}`}></div>
-        <div className={styles.orbitCore}><span>✳</span><b>AI</b><small>DISCOVER</small></div>
-        <div className={styles.floatCard + ' ' + styles.floatTop}><span>✦</span><div><b>40+ tools</b><small>Across 10 categories</small></div></div>
-        <div className={styles.floatCard + ' ' + styles.floatBottom}><span>⌘</span><div><b>Many providers</b><small>One place to explore</small></div></div>
-      </div>
+      <aside className={styles.workflowPanel} aria-label="How to explore AI tools">
+        <div className={styles.workflowHead}><span>MAKE A CLEAR CHOICE</span><strong>Start with what you need</strong></div>
+        <div className={styles.workflowRow}><span>01</span><div><b>Choose a task</b><small>Writing, research, design or coding</small></div></div>
+        <div className={styles.workflowRow}><span>02</span><div><b>Compare the details</b><small>Check features and pricing type</small></div></div>
+        <div className={styles.workflowRow}><span>03</span><div><b>Visit the provider</b><small>Confirm current terms on its website</small></div></div>
+        <p>Independent directory · Official links</p>
+      </aside>
     </section>
 
     <section className={styles.featuredSection}>
