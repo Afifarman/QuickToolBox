@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/security/auth';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
 import { getOmniRouteConfig, requestOmniRouteChat } from '../../../lib/ai/omniroute';
+import { JARVIS_CORE_PRINCIPLES } from '../../../lib/jarvis-principles';
+import { createJarvisPlan } from '../../../lib/jarvis-agent/planner.js';
+import { listJarvisCapabilities } from '../../../lib/jarvis-agent/tool-registry.js';
+import { selectJarvisModelRoute } from '../../../lib/jarvis-agent/model-router.js';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -9,7 +12,7 @@ export const maxDuration = 30;
 const MODEL_PREFERENCE = process.env.GEMINI_AGENT_MODEL || process.env.GEMINI_MODEL || '';
 const MAX_MESSAGE = 6000;
 const MAX_TURNS = 4;
-const SYSTEM_INSTRUCTION = `You are QuickToolBox Agent, a helpful bilingual (Bangla/English) assistant.
+const SYSTEM_INSTRUCTION = `${JARVIS_CORE_PRINCIPLES}\n\nYou are QuickToolBox Agent, a helpful bilingual (Bangla/English) assistant.
 Understand the user's goal, make a short plan for multi-step requests, and use the available functions when useful.
 Never claim you changed files, deployed code, accessed accounts, edited an image, sent a message, or performed an external action unless a provided tool actually did it.
 The available tools are limited to planning and text assistance; they cannot modify accounts or files.
@@ -264,15 +267,40 @@ async function runOmniRouteAgent(message) {
 }
 
 export async function GET() {
-  const { user } = await getAuthenticatedUser();
-  if (!user) return unauthorizedResponse(NextResponse);
-  const configured = Boolean(getOmniRouteConfig() || process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY);
-  return NextResponse.json({ ok: true, configured, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) });
+  // Public, read-only capability discovery; no account data is exposed.
+  const modelRoute = selectJarvisModelRoute();
+  const geminiConfigured = modelRoute.provider === 'gemini' && modelRoute.available;
+  const publicModelRoute = modelRoute.provider === 'local'
+    ? { ...modelRoute, available: false, reason: 'local_model_adapter_not_connected' }
+    : modelRoute;
+  return NextResponse.json({
+    ok: true,
+    public: true,
+    readOnly: true,
+    configured: geminiConfigured,
+    provider: modelRoute.provider,
+    model: geminiConfigured ? (MODEL_PREFERENCE || 'auto-discovery') : null,
+    planner: 'available',
+    execution: 'planning_only',
+    tools: functionDeclarations.map(({ name, description }) => ({ name, description })),
+    capabilities: listJarvisCapabilities(),
+    modelRoute: publicModelRoute,
+  }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
 export async function POST(request) {
-  const { user } = await getAuthenticatedUser();
-  if (!user) return unauthorizedResponse(NextResponse);
+  // Public, read-only AI assistance. All available functions are deterministic text helpers;
+  // this route cannot modify user data, execute code, or perform external actions.
+  const origin = request.headers.get('origin');
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== request.nextUrl.origin) {
+        return NextResponse.json({ error: 'Cross-origin request blocked.' }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
+    }
+  }
   const limit = rateLimit(getClientKey(request, 'ai-agent'), { limit: 12, windowMs: 10 * 60 * 1000 });
   if (!limit.allowed) {
     return NextResponse.json({ error: 'অনেক বেশি অনুরোধ হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।' }, {
@@ -287,18 +315,28 @@ export async function POST(request) {
     if (!message) return NextResponse.json({ error: 'একটি প্রশ্ন বা কাজ লিখুন।' }, { status: 400 });
     if (message.length > MAX_MESSAGE) return NextResponse.json({ error: 'বার্তাটি ৬,০০০ অক্ষরের মধ্যে রাখুন।' }, { status: 413 });
 
-    // Prefer the explicitly configured OmniRoute model. If it is unavailable or
-    // rejects tool calling, retain the existing Gemini Agent as a fallback.
-    if (getOmniRouteConfig()) {
-      try {
-        const routed = await runOmniRouteAgent(message);
-        if (routed?.text) return NextResponse.json({ ok: true, ...routed });
-      } catch (error) {
-        console.warn('[QuickToolBox Agent] OmniRoute unavailable; checking Gemini fallback.', {
-          status: Number(error?.status) || 0,
-          name: error?.name || 'Error',
-        });
-      }
+    // The free-first router is the single source of truth for provider selection.
+    // No provider is called unless the owner explicitly opted in.
+    const plan = createJarvisPlan(message);
+    const modelRoute = selectJarvisModelRoute();
+    if (!modelRoute.available || modelRoute.provider === null) {
+      const text = [
+        `কাজের ধরন: ${plan.intent}`,
+        'পরিকল্পনা:',
+        ...plan.steps.map((step, index) => `${index + 1}. ${step}`),
+        'এটি একটি পরিকল্পনা মাত্র; কোনো বাহ্যিক কাজ বা পরিবর্তন করা হয়নি।',
+      ].join('\n');
+      return NextResponse.json({
+        ok: true, text, source: 'free_planner', execution: 'planning_only',
+        intent: plan.intent, plan, provider: null, toolsUsed: [],
+        note: 'No AI model is opted in. This deterministic response does not call a paid provider.',
+      });
+    }
+    if (modelRoute.provider === 'local') {
+      return NextResponse.json({
+        error: 'Local model route নির্বাচিত, কিন্তু Production local-model adapter এখনো সংযুক্ত নয়।',
+        provider: 'local', available: false,
+      }, { status: 503 });
     }
 
     const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;

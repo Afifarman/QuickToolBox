@@ -5,9 +5,11 @@ import { usePathname } from 'next/navigation';
 
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/#all-tools', label: 'All Tools' },
   { href: '/student-tools', label: 'Student Tools' },
-  { href: '/file-converter', label: 'File Converter' },
+  { href: '/file-converter', label: 'PDF & Files' },
   { href: '/photo-studio', label: 'Photo Studio' },
+  { href: '/ai-platform', label: 'AI Tools' },
   { href: '/jarvis', label: 'JARVIS' },
 ];
 
@@ -21,7 +23,8 @@ export default function SiteHeader() {
       </Link>
       <nav className="qt-site-nav" aria-label="Main navigation">
         {links.map(({ href, label }) => {
-          const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+          const path = href.split('#')[0] || '/';
+          const active = href === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
           return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={active ? 'is-active' : ''}>{label}</Link>;
         })}
       </nav>

@@ -87,7 +87,7 @@ export default function AIAgentPage() {
           </form>
           {status && <p role="status" style={{ color: status.startsWith('AI Agent unavailable') ? '#b42318' : '#475467', fontSize: 13 }}>{status}</p>}
           {toolsUsed.length > 0 && <p style={{ color: '#667085', fontSize: 13 }}>Tools used: {toolsUsed.join(', ')}</p>}
-          <p style={{ color: '#667085', fontSize: 12 }}>Privacy: the message is sent to Gemini to generate a response. Do not send passwords, API keys or other secrets.</p>
+          <p style={{ color: '#667085', fontSize: 12 }}>Privacy: your message is sent to the configured AI provider (Gemini by default; an optional gateway may be enabled by the site owner). Do not send passwords, API keys or other secrets.</p>
         </section>
       </main>
       <footer>© 2026 QuickToolBox <span>AI Agent preview</span></footer>
