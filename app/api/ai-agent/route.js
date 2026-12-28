@@ -325,7 +325,7 @@ export async function POST(request) {
         'পরিকল্পনা:',
         ...plan.steps.map((step, index) => `${index + 1}. ${step}`),
         'এটি একটি পরিকল্পনা মাত্র; কোনো বাহ্যিক কাজ বা পরিবর্তন করা হয়নি।',
-      ].join('\\n');
+      ].join('\n');
       return NextResponse.json({
         ok: true, text, source: 'free_planner', execution: 'planning_only',
         intent: plan.intent, plan, provider: null, toolsUsed: [],
