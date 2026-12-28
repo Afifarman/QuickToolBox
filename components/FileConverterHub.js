@@ -351,9 +351,6 @@ export default function FileConverterHub() {
           {tool.status === "ready" || tool.status === "testing" ? <button type="button" onClick={() => setSelectedTool(tool)} style={{ ...styles.link, border: 0, background: "transparent", padding: 0, cursor: "pointer", textAlign: "left" }}>Use Tool →</button> : <span style={styles.disabled}>Planned — not available yet</span>}
         </article>)}
       </div>
-      <ImageConverter />
-      <SvgToPngConverter />
-      <section className="qt-file-engines" id="converter-engines" style={{ marginTop: 34 }}><ConverterEngines /></section>
 
       </> : <section className="qt-file-selected-view" aria-live="polite" style={{ marginTop: 26 }}>
         <button type="button" onClick={() => setSelectedTool(null)} style={{ ...styles.chip, marginBottom: 22 }}>← Back to Tools</button>
