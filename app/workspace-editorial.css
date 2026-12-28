@@ -1,0 +1,83 @@
+/* Shared editorial styling for the three everyday workspaces. */
+.qt-file-converter{max-width:1160px!important;padding:42px 20px 76px!important;color:#202824!important;background:#f6f7f5!important;animation:none!important}
+.qt-file-converter::before{display:none!important}
+.qt-file-converter .qt-file-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr);align-items:center;gap:34px;padding:clamp(28px,4.5vw,54px)!important;background:#f0f2ed!important;border:0!important;border-radius:5px!important;box-shadow:none!important}
+.qt-file-converter .qt-file-hero::after{display:none!important}
+.qt-file-converter .qt-file-hero>div:not(.qt-file-workflow){max-width:640px!important}
+.qt-file-eyebrow{color:#286b58;font-size:10px;font-weight:800;letter-spacing:.14em}
+.qt-file-title{margin:20px 0 16px!important;color:#202824!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(42px,5vw,64px)!important;font-weight:500!important;line-height:1.04!important;letter-spacing:-.045em!important;text-shadow:none!important}
+.qt-file-title span{background:none!important;color:#286b58!important;-webkit-text-fill-color:#286b58!important;animation:none!important}
+.qt-file-intro{max-width:570px!important;color:#65716a!important;font-size:16px!important;line-height:1.7!important}
+.qt-file-stat{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #dce3dc;border-radius:3px;background:#fff;color:#526258;font-size:11px}
+.qt-file-workflow{width:100%;max-width:440px;justify-self:end;padding:22px 24px 17px;background:#fff;border:1px solid #e1e6e1;border-radius:5px}
+.qt-file-workflow-kicker{display:block;padding-bottom:14px;border-bottom:1px solid #e9ece7;color:#718078;font-size:10px;font-weight:800;letter-spacing:.13em}
+.qt-file-workflow-row{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:12px;min-height:65px;border-bottom:1px solid #edf0eb}
+.qt-file-workflow-row>span{width:30px;height:30px;display:grid;place-items:center;background:#f1f5f0;border:1px solid #e2e8e0;color:#315f4c;font-size:10px;font-weight:800}
+.qt-file-workflow-row strong,.qt-file-workflow-row small{display:block}
+.qt-file-workflow-row strong{color:#29342d;font-size:13px}
+.qt-file-workflow-row small{margin-top:3px;color:#778078;font-size:11px}
+.qt-file-workflow>p{margin:13px 0 0;color:#778078;font-size:11px}
+.qt-file-converter .qt-file-toolbar{gap:8px!important;margin:20px 0 15px!important}
+.qt-file-converter .qt-file-toolbar button{border:1px solid #dce3dc!important;border-radius:4px!important;background:#fff!important;color:#536158!important;box-shadow:none!important;backdrop-filter:none!important}
+.qt-file-converter .qt-file-toolbar button[aria-pressed="true"]{background:#286b58!important;border-color:#286b58!important;color:#fff!important}
+.qt-file-converter .qt-file-search{color:#536158!important;font-size:12px!important;font-weight:700!important}
+.qt-file-converter .qt-file-search input,.qt-file-converter input,.qt-file-converter select{border:1px solid #dce3dc!important;border-radius:4px!important;background:#fff!important;color:#202824!important;box-shadow:none!important}
+.qt-file-converter .qt-file-grid{gap:12px!important}
+.qt-file-converter .qt-file-card{min-height:185px!important;padding:19px!important;border:1px solid #e1e6e1!important;border-radius:5px!important;background:#fff!important;color:#202824!important;box-shadow:none!important;animation:none!important;transition:border-color .18s ease,transform .18s ease!important}
+.qt-file-converter .qt-file-card::before{display:none!important}
+.qt-file-converter .qt-file-card:hover{transform:translateY(-2px)!important;border-color:#a8b9aa!important;background:#fff!important;box-shadow:0 7px 18px rgba(32,48,36,.05)!important}
+.qt-file-converter .qt-file-card h2{color:#202824!important;font-family:Georgia,"Times New Roman",serif!important;font-size:19px!important;font-weight:500!important}
+.qt-file-converter .qt-file-card p,.qt-file-converter .qt-file-card span{color:#69756e!important}
+.qt-file-converter .qt-file-card a{color:#286b58!important}
+.qt-file-converter .qt-file-engines,.qt-file-converter #roadmap{color:#202824!important}
+.qt-file-converter .qt-file-engines h2,.qt-file-converter #roadmap h2{font-family:Georgia,"Times New Roman",serif!important;font-weight:500!important}
+.qt-file-converter .qt-file-engines p,.qt-file-converter #roadmap p,.qt-file-converter #roadmap li{color:#69756e!important}
+.qt-file-converter section[style]{background:#fff!important;border:1px solid #e1e6e1!important;border-radius:5px!important;box-shadow:none!important;color:#202824!important}
+.qt-file-converter section[style] h2{color:#202824!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:500!important}
+.qt-file-converter section[style] p,.qt-file-converter section[style] label{color:#69756e!important}
+.qt-file-converter section[style] button{background:#286b58!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+.qt-file-converter section[style] input,.qt-file-converter section[style] select{background:#fff!important;color:#202824!important;border:1px solid #dce3dc!important;border-radius:4px!important}
+.qt-studio-page{background:#f6f7f5!important;color:#202824!important}
+.qt-studio-hero{max-width:1160px!important;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr)!important;gap:clamp(28px,5vw,70px)!important;padding:clamp(44px,6vw,76px) 20px 48px!important}
+.qt-studio-hero h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(42px,5.2vw,66px)!important;font-weight:500!important;letter-spacing:-.045em!important;color:#202824!important}
+.qt-studio-hero h1 em{color:#286b58!important;background:none!important}
+.qt-studio-eyebrow{color:#286b58!important}
+.qt-studio-hero-copy>p{color:#65716a!important;font-size:16px!important;line-height:1.7!important}
+.qt-studio-start{background:#286b58!important;border-radius:4px!important;box-shadow:none!important}
+.qt-studio-no-cost,.qt-studio-trust{color:#69756e!important}
+.qt-studio-process{width:100%;max-width:440px;justify-self:end;padding:22px 24px 17px;background:#fff;border:1px solid #e1e6e1;border-radius:5px}
+.qt-studio-process-head{display:flex;flex-direction:column;gap:6px;padding-bottom:14px;border-bottom:1px solid #e9ece7}
+.qt-studio-process-head>span{color:#718078;font-size:10px;font-weight:800;letter-spacing:.13em}
+.qt-studio-process-head strong{color:#28352d;font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500}
+.qt-studio-process-row{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:12px;min-height:65px;border-bottom:1px solid #edf0eb}
+.qt-studio-process-row>span{width:30px;height:30px;display:grid;place-items:center;background:#f1f5f0;border:1px solid #e2e8e0;color:#315f4c;font-size:10px;font-weight:800}
+.qt-studio-process-row b,.qt-studio-process-row small{display:block}
+.qt-studio-process-row b{color:#29342d;font-size:13px}
+.qt-studio-process-row small{margin-top:3px;color:#778078;font-size:11px}
+.qt-studio-process>p{margin:13px 0 0;color:#778078;font-size:11px}
+.qt-studio-tools,.qt-studio-app-section{max-width:1160px!important}
+.qt-studio-section-heading h2{color:#202824!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:500!important;letter-spacing:-.035em!important}
+.qt-studio-section-heading>p{color:#69756e!important}
+.qt-studio-tool-card{border:1px solid #e1e6e1!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important}
+.qt-studio-tool-card h3{color:#202824!important}
+.qt-studio-tool-card p{color:#69756e!important}
+.qt-studio-workspace{border:1px solid #e1e6e1!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important}
+.qt-studio-appbar{background:#f8f9f7!important;border-bottom:1px solid #e1e6e1!important;color:#29342d!important}
+.qt-studio-brand,.qt-studio-appbar-center{color:#29342d!important}
+.qt-studio-brand-mark{background:#286b58!important;color:#fff!important}
+.qt-studio-free-chip{background:#edf4ef!important;border:1px solid #dce8df!important;color:#42634e!important}
+.qt-studio-rail{background:#f8f9f7!important;border-right:1px solid #e1e6e1!important}
+.qt-studio-rail button{color:#66736b!important}
+.qt-studio-rail button.selected{background:#edf4ef!important;color:#286b58!important}
+.qt-studio-canvas-area{background:#f2f4f0!important}
+.qt-studio-canvas{background:#fff!important;border:1px solid #e1e6e1!important;box-shadow:none!important}
+.qt-studio-inspector{background:#fff!important;color:#29342d!important}
+.qt-studio-inspector-title,.qt-studio-inspector-group,.qt-studio-inspector-note{border-color:#e6ebe5!important;color:#69756e!important}
+.qt-studio-inspector h3,.qt-studio-inspector-group label{color:#29342d!important}
+.qt-studio-control{background:#fff!important;border:1px solid #dce3dc!important;border-radius:4px!important;color:#202824!important}
+.qt-studio-upload{background:#f8f9f7!important;border:1px dashed #b9c8bc!important;border-radius:4px!important;color:#29342d!important}
+.qt-studio-primary{background:#286b58!important;border-radius:4px!important;box-shadow:none!important}
+.qt-studio-disclaimer{border:1px solid #e1e6e1!important;border-radius:5px!important;background:#f0f2ed!important;color:#69756e!important}
+@media(max-width:900px){.qt-file-converter .qt-file-hero,.qt-studio-hero{grid-template-columns:1fr!important}.qt-file-workflow,.qt-studio-process{max-width:none;justify-self:stretch}}
+@media(max-width:680px){.qt-file-converter{padding:24px 14px 52px!important}.qt-file-converter .qt-file-hero{gap:22px!important;padding:26px 20px!important}.qt-file-workflow,.qt-studio-process{padding:18px 16px 14px}.qt-studio-hero{padding:40px 16px 28px!important}.qt-studio-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.qt-studio-workspace{padding:10px!important}.qt-studio-appbar-right{margin-left:auto}}
+@media(max-width:420px){.qt-studio-tool-grid{grid-template-columns:1fr!important}.qt-file-converter .qt-file-grid{grid-template-columns:1fr!important}}

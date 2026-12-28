@@ -317,15 +317,21 @@ export default function FileConverterHub() {
         @media(prefers-reduced-motion:reduce) { .qt-file-converter *,.qt-file-converter *:before,.qt-file-converter *:after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
       `}</style>
       <div className="qt-file-hero" style={styles.hero}>
-        <div className="qt-studio-visual" aria-hidden="true"><div className="qt-studio-orbit"></div><div className="qt-studio-core">⇄</div></div>
+        <aside className="qt-file-workflow" aria-label="File conversion workflow">
+          <span className="qt-file-workflow-kicker">A SIMPLE WORKFLOW</span>
+          <div className="qt-file-workflow-row"><span>01</span><div><strong>Choose your file</strong><small>PDF, image, audio or video</small></div></div>
+          <div className="qt-file-workflow-row"><span>02</span><div><strong>Pick a conversion</strong><small>See formats and availability clearly</small></div></div>
+          <div className="qt-file-workflow-row"><span>03</span><div><strong>Save your result</strong><small>Process supported files in your browser</small></div></div>
+          <p>Private by design · No paid API</p>
+        </aside>
         <div style={{ position: "relative", zIndex: 1, maxWidth: 760 }}>
-          <span style={{ ...styles.eyebrow, color: "#c4b5fd" }}>✦ QUICKTOOLBOX · FREE FILE WORKSPACE</span>
-          <h1 style={styles.title}>Your files.<br/><span style={{ background: "linear-gradient(90deg,#c4b5fd,#67e8f9,#a5b4fc,#c4b5fd)", backgroundSize: "200% auto", WebkitBackgroundClip: "text", color: "transparent", animation: "qt-shimmer 7s linear infinite" }}>Reimagined.</span></h1>
-          <p style={{ ...styles.muted, maxWidth: 610, color: "#cbd5e1", fontSize: 16 }}>A beautifully simple workspace to convert, compress and transform files — free, private and right in your browser.</p>
+          <span className="qt-file-eyebrow">QUICKTOOLBOX / FILE WORKSPACE</span>
+          <h1 className="qt-file-title">Your files.<br/><span>Made simple.</span></h1>
+          <p className="qt-file-intro">Convert, compress and prepare everyday files in one clear workspace. Choose a tool, check its status and work with supported files right in your browser.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
-            <span style={{ ...styles.chip, color: "#e0e7ff", borderColor: "rgba(196,181,253,.3)", background: "rgba(99,102,241,.13)" }}>✧ {tools.length} format tools</span>
-            <span style={{ ...styles.chip, color: "#e0e7ff", borderColor: "rgba(196,181,253,.3)", background: "rgba(99,102,241,.13)" }}>⌁ {readyCount} ready · {testingCount} testing</span>
-            <span style={{ ...styles.chip, color: "#e0e7ff", borderColor: "rgba(196,181,253,.3)", background: "rgba(99,102,241,.13)" }}>◈ No paid API</span>
+            <span className="qt-file-stat">{tools.length} format tools</span>
+            <span className="qt-file-stat">{readyCount} ready · {testingCount} testing</span>
+            <span className="qt-file-stat">No paid API</span>
           </div>
         </div>
       </div>
