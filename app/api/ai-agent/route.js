@@ -270,6 +270,9 @@ export async function GET() {
   // Public, read-only capability discovery; no account data is exposed.
   const modelRoute = selectJarvisModelRoute();
   const geminiConfigured = modelRoute.provider === 'gemini' && modelRoute.available;
+  const publicModelRoute = modelRoute.provider === 'local'
+    ? { ...modelRoute, available: false, reason: 'local_model_adapter_not_connected' }
+    : modelRoute;
   return NextResponse.json({
     ok: true,
     public: true,
