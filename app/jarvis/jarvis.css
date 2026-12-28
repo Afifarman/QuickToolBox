@@ -241,3 +241,54 @@
 @media(prefers-reduced-motion:reduce){
   .jarvis-page *,.jarvis-page *:before,.jarvis-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Preview QA polish: remove duplicate site chrome and tighten small-screen density. */
+body:has(.jarvis-page) .qt-site-header,
+body:has(.jarvis-page) .qtb-float-assistant{display:none!important}
+.jarvis-page{width:100%;min-width:0;overflow-x:clip}
+.jarvis-layout,.jarvis-main-panel,.jarvis-tools-panel,.jarvis-monitor,.jarvis-analytics{min-width:0}
+.jarvis-tool-card{min-width:0}
+.jarvis-tool-copy{min-width:0;flex:1}
+.jarvis-tool-copy b,.jarvis-tool-copy small{display:block;overflow:hidden;text-overflow:ellipsis}
+.jarvis-tool-copy small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+@media(max-width:720px){
+  .jarvis-page{padding-bottom:24px}
+  .jarvis-hero{min-width:0}
+  .jarvis-layout{grid-template-columns:minmax(0,1fr)}
+  .jarvis-tools-panel{min-width:0}
+}
+@media(max-width:430px){
+  .jarvis-header{height:auto;min-height:64px;gap:8px;align-items:center}
+  .jarvis-header-right{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+  .jarvis-secure{display:none}
+  .jarvis-autonomy-link{font-size:8px;white-space:nowrap}
+  .jarvis-language{padding:6px 8px}
+  .jarvis-hero{grid-template-columns:minmax(0,1fr) 94px;gap:6px;min-height:205px}
+  .jarvis-hero-copy{min-width:0}
+  .jarvis-hero h1{font-size:clamp(27px,7.2vw,31px);overflow-wrap:anywhere}
+  .jarvis-hero-copy>p{max-width:100%;font-size:10px;line-height:1.65}
+  .jarvis-hero-pills{gap:5px}
+  .jarvis-hero-pills span{font-size:7px;padding:5px 6px}
+  .jarvis-core-stage{width:94px}
+  .jarvis-tool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .jarvis-tool-card{gap:6px;padding:8px 7px}
+  .jarvis-tool-index{display:none}
+  .jarvis-tool-icon{width:27px;height:27px;flex:0 0 27px;font-size:13px}
+  .jarvis-tool-copy b{font-size:10px}
+  .jarvis-tool-copy small{font-size:8px;line-height:1.35}
+  .jarvis-tool-arrow{font-size:10px;flex:0 0 auto}
+  .jarvis-monitor-summary{grid-template-columns:1fr 1fr;gap:8px}
+  .jarvis-analytics-heading,.jarvis-monitor-heading{gap:12px;align-items:flex-start}
+  .jarvis-analytics-actions{flex-wrap:wrap}
+  .jarvis-composer{align-items:stretch}
+  .jarvis-composer textarea{min-width:0}
+}
+@media(max-width:360px){
+  .jarvis-brand{font-size:9px}
+  .jarvis-brand-mark{width:28px;height:28px}
+  .jarvis-autonomy-link{font-size:7px;padding:6px}
+  .jarvis-language select{max-width:58px;font-size:9px}
+  .jarvis-tool-card{gap:5px;padding:7px 6px}
+  .jarvis-tool-copy b{font-size:9px}
+}
