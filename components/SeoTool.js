@@ -92,7 +92,7 @@ export default function SeoTool({ type }) {
   const [heading,subheading]=labels[type]||labels.meta;
   const filename=type==="meta"?"meta-tags.html":type==="robots"?"robots.txt":type==="sitemap"?"sitemap.xml":"schema-markup.json";
   const mime=type==="sitemap"?"application/xml;charset=utf-8":type==="schema"?"application/ld+json;charset=utf-8":type==="meta"?"text/html;charset=utf-8":"text/plain;charset=utf-8";
-  return <main style={{maxWidth:900,margin:"0 auto",padding:"clamp(22px,5vw,56px) 16px 80px",color:"var(--foreground, #eef2ff)",minWidth:0}}>
+  return <main className="qt-seo-tool" style={{maxWidth:900,margin:"0 auto",padding:"clamp(22px,5vw,56px) 16px 80px",color:"var(--foreground, #eef2ff)",minWidth:0}}>
     <p style={{letterSpacing:".14em",fontSize:12,fontWeight:800,color:"#8b7cff"}}>QUICKTOOLBOX · SEO WORKSPACE</p>
     <h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"10px 0"}}>{heading}</h1><p style={{color:"var(--muted-foreground,#aab2c5)"}}>{subheading} Runs locally in your browser.</p>
     {type==="meta"&&<><label style={field}>Page title<input style={input} value={title} onChange={e=>setTitle(e.target.value)} maxLength={70}/></label><label style={field}>Meta description<textarea style={input} rows={3} value={description} onChange={e=>setDescription(e.target.value)} maxLength={320}/></label><label style={field}>Canonical URL<input style={input} type="url" value={canonical} onChange={e=>setCanonical(e.target.value)}/></label></>}
