@@ -17,6 +17,8 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { SITE_URL } from '../lib/site-config';
 
 const siteUrl = SITE_URL;
+// Public GA4 Measurement ID supplied for QuickToolBox. An environment override may be used per deployment.
+const ga4MeasurementId = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || 'G-W1GMQ4RGFW';
 const googleVerification = 'cmHigTtC-Ea9xH7WZYPLXIUU_7WRBaov-wg5cT8Q8Do';
 
 export const metadata = {
@@ -92,7 +94,7 @@ export default function RootLayout({ children }) {
         <SiteProviders><SiteHeader />{children}</SiteProviders>
         <QuickToolboxAssistant />
         <ConsentAndAds />
-        <GoogleAnalyticsTracker measurementId={process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || ''} />
+        <GoogleAnalyticsTracker measurementId={ga4MeasurementId} />
         <Analytics />
         <SpeedInsights />
       </body>
