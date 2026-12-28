@@ -213,3 +213,95 @@
 @media (prefers-reduced-motion: reduce) {
   .ai-page *, .qt-browser-image-tool *, .qt-seo-tool * { animation: none !important; transition: none !important; }
 }
+
+
+/* Student studio: warm, focused study surfaces; the tools keep their own logic. */
+.qt-student-directory,
+.qt-student-tool {
+  color: var(--qt-tool-ink) !important;
+}
+.qt-student-directory > h1,
+.qt-student-heading h1 {
+  color: var(--qt-tool-ink) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -.04em !important;
+  line-height: 1.1 !important;
+}
+.qt-student-directory > p,
+.qt-student-description { color: var(--qt-tool-body) !important; line-height: 1.7 !important; }
+.qt-student-eyebrow,
+.qt-student-kicker { color: #47735d !important; letter-spacing: .13em !important; }
+.qt-student-directory-card {
+  border: 1px solid var(--qt-tool-line) !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: var(--qt-tool-ink) !important;
+  box-shadow: none !important;
+  transition: border-color .18s ease, transform .18s ease !important;
+}
+.qt-student-directory-card:hover {
+  border-color: #a9bba9 !important;
+  background: #fff !important;
+  box-shadow: 0 7px 18px rgba(32,48,36,.05) !important;
+  transform: translateY(-2px) !important;
+}
+.qt-student-directory-card h3 { color: var(--qt-tool-ink) !important; font-family: Georgia, "Times New Roman", serif !important; font-weight: 500 !important; }
+.qt-student-directory-card p { color: var(--qt-tool-body) !important; }
+.qt-student-directory-card i {
+  border-radius: 5px !important;
+  background: #f0f4ef !important;
+  color: #315f4c !important;
+}
+.qt-student-heading { border-bottom: 1px solid var(--qt-tool-line); padding-bottom: 22px; }
+.qt-student-icon { background: #edf3ed !important; color: #315f4c !important; border-radius: 6px !important; }
+.qt-student-panel {
+  border: 1px solid var(--qt-tool-line) !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: var(--qt-tool-ink) !important;
+  box-shadow: none !important;
+}
+.qt-student-field,
+.qt-student-field span { color: var(--qt-tool-ink) !important; }
+.qt-student-field input,
+.qt-student-field textarea,
+.qt-student-tool input:not([type="checkbox"]),
+.qt-student-tool textarea,
+.qt-student-tool select {
+  border: 1px solid #d6ded6 !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  color: var(--qt-tool-ink) !important;
+  box-shadow: none !important;
+}
+.qt-student-tool button:not(.qt-student-fav) {
+  border: 1px solid #286b58 !important;
+  border-radius: 5px !important;
+  background: #286b58 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.qt-student-fav {
+  border: 1px solid #dce4dc !important;
+  border-radius: 5px !important;
+  background: #f7f9f6 !important;
+  color: #405248 !important;
+}
+.qt-student-result {
+  border: 1px solid #dce5dc !important;
+  border-radius: 5px !important;
+  background: #f5f8f4 !important;
+  color: #29372e !important;
+}
+.qt-student-result pre { color: #29372e !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qt-student-muted,
+.qt-student-privacy { color: var(--qt-tool-muted) !important; }
+.qt-student-error { border-radius: 5px !important; }
+@media (max-width: 680px) {
+  .qt-student-directory { padding: 30px 15px 48px !important; }
+  .qt-student-directory > h1 { font-size: clamp(34px, 9vw, 46px) !important; }
+  .qt-student-tool { padding: 26px 15px 48px !important; }
+  .qt-student-heading { align-items: flex-start !important; flex-wrap: wrap !important; }
+  .qt-student-panel { padding: 15px !important; }
+}
