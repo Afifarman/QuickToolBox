@@ -1,0 +1,90 @@
+/* WordPress-like readability layer: one calm text palette across the site.
+   Page layouts and each workspace's own identity remain unchanged. */
+:root {
+  --qt-wp-ink: #242a25;
+  --qt-wp-body: #505b53;
+  --qt-wp-muted: #707a72;
+  --qt-wp-link: #286b58;
+  --qt-wp-border: #e3e8e3;
+  --qt-wp-paper: #fbfcfa;
+}
+html, body {
+  background: var(--qt-wp-paper) !important;
+  color: var(--qt-wp-ink) !important;
+}
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body :where(h1,h2,h3,h4,h5,h6) {
+  color: var(--qt-wp-ink);
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+body :where(p,li,dd,dt,figcaption,blockquote) {
+  color: var(--qt-wp-body);
+  line-height: 1.7;
+}
+body :where(label,legend) { color: var(--qt-wp-ink); }
+body :where(small,.muted,.description,.subtitle,.helper-text,.form-hint) {
+  color: var(--qt-wp-muted);
+}
+body a:not(.btn):not(.pg-primary):not(.pg-secondary):not(.qt-site-register):not([class*="button"]) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+body a:focus-visible, body button:focus-visible, body input:focus-visible,
+body select:focus-visible, body textarea:focus-visible {
+  outline: 2px solid #286b58 !important;
+  outline-offset: 3px !important;
+}
+body :where(input,select,textarea) {
+  color: var(--qt-wp-ink);
+  border-color: var(--qt-wp-border);
+}
+body :where(input,select,textarea)::placeholder { color: #89928b; opacity: 1; }
+
+/* Shared site navigation and footer should never compete with page content. */
+.qt-site-header {
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid var(--qt-wp-border) !important;
+  box-shadow: none !important;
+}
+.qt-site-brand { color: var(--qt-wp-ink) !important; }
+.qt-site-nav { color: #4e5a51 !important; }
+.qt-site-nav>a:not(.qt-site-register) { color: #4e5a51 !important; }
+.qt-site-nav>a:not(.qt-site-register):hover,
+.qt-site-nav>a.is-active {
+  color: var(--qt-wp-link) !important;
+}
+footer,.pg-footer { color: var(--qt-wp-muted) !important; border-color: var(--qt-wp-border) !important; }
+
+/* Standard text roles: dark for titles, readable grey for explanations,
+   one restrained green for links and meaningful actions. */
+.qt-file-intro,.qt-studio-hero-copy>p,.qt-studio-section-heading>p,
+.qt-file-card p,.qt-file-card span,.qt-studio-tool-card p,
+.pg-hero-copy>p,.pg-heading p,.pg-category-heading p,
+.pg-tool-copy p,.pg-benefit p,.pg-bottom-cta p {
+  color: var(--qt-wp-body) !important;
+}
+.qt-file-title,.qt-file-card h2,.qt-studio-hero h1,
+.qt-studio-section-heading h2,.qt-studio-tool-card h3,
+.pg-hero h1,.pg-heading h2,.pg-category-heading h3,
+.pg-tool-copy h3,.pg-benefit-intro h2 {
+  color: var(--qt-wp-ink) !important;
+}
+.qt-file-card a,.pg-tool-card a { color: var(--qt-wp-link); }
+
+/* Keep decorative gradients and extra text colors from reducing legibility. */
+.qt-file-title span,.qt-studio-hero h1 em,.pg-hero h1 span {
+  color: var(--qt-wp-link) !important;
+  -webkit-text-fill-color: var(--qt-wp-link) !important;
+  background: none !important;
+}
+@media (max-width: 680px) {
+  body { font-size: 14px; line-height: 1.65; }
+  body :where(p,li,dd,dt,figcaption,blockquote) { line-height: 1.65; }
+}
