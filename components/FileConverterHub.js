@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ConverterEngines from "./ConverterEngines";
 
@@ -292,6 +291,7 @@ const styles = {
 export default function FileConverterHub() {
   const [active, setActive] = useState("All tools");
   const [query, setQuery] = useState("");
+  const [selectedTool, setSelectedTool] = useState(null);
   const filtered = useMemo(() => tools.filter((tool) => (active === "All tools" ? true : active === "Available now" ? (tool.status === "ready" || tool.status === "testing") : tool.category === active) && (tool.name + " " + tool.description + " " + tool.formats).toLowerCase().includes(query.toLowerCase())), [active, query]);
   const readyCount = tools.filter((tool) => tool.status === "ready").length;
   const testingCount = tools.filter((tool) => tool.status === "testing").length;
@@ -316,6 +316,7 @@ export default function FileConverterHub() {
         @media(max-width:680px) { .qt-file-converter .qt-studio-visual { opacity:.22; right:-28px; top:25%; width:155px; } .qt-file-converter .qt-file-hero { padding:26px 20px!important; } .qt-file-converter .qt-file-toolbar { gap:7px!important; } .qt-file-converter .qt-file-chip { padding:8px 11px!important; font-size:12px; } }
         @media(prefers-reduced-motion:reduce) { .qt-file-converter *,.qt-file-converter *:before,.qt-file-converter *:after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
       `}</style>
+      {!selectedTool ? <>
       <div className="qt-file-hero" style={styles.hero}>
         <aside className="qt-file-workflow" aria-label="File conversion workflow">
           <span className="qt-file-workflow-kicker">A SIMPLE WORKFLOW</span>
@@ -347,13 +348,28 @@ export default function FileConverterHub() {
           <h2 style={{ ...styles.cardTitle, letterSpacing: "-.02em" }}>{tool.name}</h2>
           <p style={{ ...styles.muted, fontSize: 13, margin: 0 }}>{tool.description}</p>
           <span style={{ ...styles.muted, fontSize: 12 }}>{tool.formats}</span>
-          {tool.status === "ready" || tool.status === "testing" ? <Link href={tool.href} style={styles.link}>Use converter ↓</Link> : <span style={styles.disabled}>Planned — not available yet</span>}
+          {tool.status === "ready" || tool.status === "testing" ? <button type="button" onClick={() => setSelectedTool(tool)} style={{ ...styles.link, border: 0, background: "transparent", padding: 0, cursor: "pointer", textAlign: "left" }}>Use Tool →</button> : <span style={styles.disabled}>Planned — not available yet</span>}
         </article>)}
       </div>
       <ImageConverter />
       <SvgToPngConverter />
       <section className="qt-file-engines" id="converter-engines" style={{ marginTop: 34 }}><ConverterEngines /></section>
-      <section id="roadmap" style={{ marginTop: 34 }}>
+
+      </> : <section className="qt-file-selected-view" aria-live="polite" style={{ marginTop: 26 }}>
+        <button type="button" onClick={() => setSelectedTool(null)} style={{ ...styles.chip, marginBottom: 22 }}>← Back to Tools</button>
+        <span className="qt-file-eyebrow">{selectedTool.category} / SELECTED TOOL</span>
+        <h1 className="qt-file-title" style={{ fontSize: "clamp(28px,4vw,42px)", margin: "10px 0" }}>{selectedTool.name}</h1>
+        <p className="qt-file-intro">{selectedTool.description}</p>
+        <p className="qt-file-stat" style={{ display: "inline-block", marginTop: 8 }}>{selectedTool.status === "ready" ? "Available" : "Testing"} · {selectedTool.formats}</p>
+      </section>}
+      {selectedTool?.href === "#image-converter" && <ImageConverter />}
+      {selectedTool?.href === "#svg-converter" && <SvgToPngConverter />}
+      {selectedTool && !["#image-converter", "#svg-converter"].includes(selectedTool.href) && (
+        <section className="qt-file-engines" id="converter-engines" style={{ marginTop: 26 }}>
+          <ConverterEngines activeToolId={selectedTool.href.slice(1)} />
+        </section>
+      )}
+      {!selectedTool && <section id="roadmap" style={{ marginTop: 34 }}>
         <h2 style={styles.sectionTitle}>How the full platform will roll out</h2>
         <p style={styles.muted}>Format support will be enabled only when the conversion engine, output quality and failure cases pass tests. Planned cards are not active converters.</p>
         <ol style={{ ...styles.muted, lineHeight: 2 }}>
@@ -362,7 +378,7 @@ export default function FileConverterHub() {
           <li>Office documents, spreadsheets, presentations and e-books using free, open-source processing where feasible.</li>
           <li>Archives, vector, CAD and font conversions after safe parsers and reliable format engines are validated.</li>
         </ol>
-      </section>
+      </section>}
     </main>
   );
 }
