@@ -284,7 +284,7 @@ export async function GET() {
     execution: 'planning_only',
     tools: functionDeclarations.map(({ name, description }) => ({ name, description })),
     capabilities: listJarvisCapabilities(),
-    modelRoute,
+    modelRoute: publicModelRoute,
   }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
