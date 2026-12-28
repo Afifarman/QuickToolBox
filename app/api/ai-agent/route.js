@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { getClientKey, rateLimit } from '../../../lib/security/rate-limit';
 import { getOmniRouteConfig, requestOmniRouteChat } from '../../../lib/ai/omniroute';
 import { JARVIS_CORE_PRINCIPLES } from '../../../lib/jarvis-principles';
+import { createJarvisPlan } from '../../../lib/jarvis-agent/planner.js';
+import { listJarvisCapabilities } from '../../../lib/jarvis-agent/tool-registry.js';
+import { selectJarvisModelRoute } from '../../../lib/jarvis-agent/model-router.js';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -265,11 +268,21 @@ async function runOmniRouteAgent(message) {
 
 export async function GET() {
   // Public, read-only capability discovery; no account data is exposed.
-  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY);
-  const paidGatewayEnabled = process.env.ENABLE_PAID_AI_FALLBACK === 'true' && Boolean(getOmniRouteConfig());
-  const configured = geminiConfigured || paidGatewayEnabled;
-  const provider = paidGatewayEnabled ? 'omniroute' : geminiConfigured ? 'gemini' : null;
-  return NextResponse.json({ ok: true, public: true, readOnly: true, configured, provider, model: MODEL_PREFERENCE || 'auto-discovery', tools: functionDeclarations.map(({ name, description }) => ({ name, description })) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+  const modelRoute = selectJarvisModelRoute();
+  const geminiConfigured = modelRoute.provider === 'gemini' && modelRoute.available;
+  return NextResponse.json({
+    ok: true,
+    public: true,
+    readOnly: true,
+    configured: geminiConfigured,
+    provider: modelRoute.provider,
+    model: geminiConfigured ? (MODEL_PREFERENCE || 'auto-discovery') : null,
+    planner: 'available',
+    execution: 'planning_only',
+    tools: functionDeclarations.map(({ name, description }) => ({ name, description })),
+    capabilities: listJarvisCapabilities(),
+    modelRoute,
+  }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
 
 export async function POST(request) {
@@ -299,19 +312,28 @@ export async function POST(request) {
     if (!message) return NextResponse.json({ error: 'একটি প্রশ্ন বা কাজ লিখুন।' }, { status: 400 });
     if (message.length > MAX_MESSAGE) return NextResponse.json({ error: 'বার্তাটি ৬,০০০ অক্ষরের মধ্যে রাখুন।' }, { status: 413 });
 
-    // Prefer the explicitly configured OmniRoute model. If it is unavailable or
-    // rejects tool calling, retain the existing Gemini Agent as a fallback.
-    // OmniRoute may be billable; use it only after an explicit owner opt-in.
-    if (process.env.ENABLE_PAID_AI_FALLBACK === 'true' && getOmniRouteConfig()) {
-      try {
-        const routed = await runOmniRouteAgent(message);
-        if (routed?.text) return NextResponse.json({ ok: true, ...routed });
-      } catch (error) {
-        console.warn('[QuickToolBox Agent] OmniRoute unavailable; checking Gemini fallback.', {
-          status: Number(error?.status) || 0,
-          name: error?.name || 'Error',
-        });
-      }
+    // The free-first router is the single source of truth for provider selection.
+    // No provider is called unless the owner explicitly opted in.
+    const plan = createJarvisPlan(message);
+    const modelRoute = selectJarvisModelRoute();
+    if (!modelRoute.available || modelRoute.provider === null) {
+      const text = [
+        `কাজের ধরন: ${plan.intent}`,
+        'পরিকল্পনা:',
+        ...plan.steps.map((step, index) => `${index + 1}. ${step}`),
+        'এটি একটি পরিকল্পনা মাত্র; কোনো বাহ্যিক কাজ বা পরিবর্তন করা হয়নি।',
+      ].join('\\n');
+      return NextResponse.json({
+        ok: true, text, source: 'free_planner', execution: 'planning_only',
+        intent: plan.intent, plan, provider: null, toolsUsed: [],
+        note: 'No AI model is opted in. This deterministic response does not call a paid provider.',
+      });
+    }
+    if (modelRoute.provider === 'local') {
+      return NextResponse.json({
+        error: 'Local model route নির্বাচিত, কিন্তু Production local-model adapter এখনো সংযুক্ত নয়।',
+        provider: 'local', available: false,
+      }, { status: 503 });
     }
 
     const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;
