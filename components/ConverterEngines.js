@@ -881,7 +881,7 @@ const box = { border: "1px solid var(--border, #303746)", borderRadius: 16, padd
 const field = { display: "block", margin: "12px 0", color: "var(--muted-foreground, #9ca3af)", width: "100%", boxSizing: "border-box" };
 const button = { border: 0, borderRadius: 9, padding: "12px 20px", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer", minHeight: 44, touchAction: "manipulation", fontSize: "clamp(14px, 3.5vw, 16px)" };
 
-export default function ConverterEngines() {
+export default function ConverterEngines({ activeToolId = "" }) {
   const [csv, setCsv] = useState(null), [xlsx, setXlsx] = useState(null), [zipInput, setZipInput] = useState(null), [zipFilesInput, setZipFilesInput] = useState([]);
   const [error, setError] = useState(""), [busy, setBusy] = useState("");
   const [extracted, setExtracted] = useState([]);
@@ -908,7 +908,8 @@ export default function ConverterEngines() {
     setError(""); setBusy(label);
     try { await fn(); } catch (e) { setError(e?.message || "Conversion failed."); } finally { setBusy(""); }
   }
-  return <div className="converter-wrap">
+  return <div className="converter-wrap" data-active-tool={activeToolId || undefined}>
+    {activeToolId && <style>{`.converter-wrap[data-active-tool="${activeToolId}"] > .qt-engine-intro { display:none !important; } .converter-wrap[data-active-tool="${activeToolId}"] > section:not(#${activeToolId}) { display:none !important; }`}</style>}
     <div className="qt-engine-intro">
       <span className="qt-engine-badge">TESTING · RUNS IN YOUR BROWSER</span>
       <h2>More converter engines</h2>
