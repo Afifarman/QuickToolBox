@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JarvisPermissionGate from '../../components/jarvis/JarvisPermissionGate';
 import { parseJarvisActionCommand, normalizeJarvisAction, ALLOWED_JARVIS_TOOLS } from '../../lib/jarvis-permissions';
 import { ensureJarvisLocalRecordIds, removeJarvisLocalRecord, JARVIS_LOCAL_STORAGE_KEYS } from '../../lib/jarvis-local-records';
+import JarvisMonitoringPanel from '../../components/jarvis/JarvisMonitoringPanel';
+import JarvisAnalyticsPanel from '../../components/jarvis/JarvisAnalyticsPanel';
 import './jarvis.css';
 
 const TOOLS = [
@@ -212,6 +214,8 @@ export default function JarvisPage() {
 
       <aside className="jarvis-tools-panel"><div className="jarvis-tools-heading"><span className="jarvis-eyebrow">QUICK ACCESS</span><h2>{copy?'তোমার Tools':'Your tools'}</h2><p>{copy?'নির্বাচন করো, JARVIS অনুমতি চাইবে।':'Choose a tool; JARVIS will ask before opening it.'}</p></div><div className="jarvis-tool-list">{tools.map((tool,index)=><button type="button" className="jarvis-tool-card" key={tool.href} onClick={()=>requestOpen(tool)}><span className="jarvis-tool-index">{String(index+1).padStart(2,'0')}</span><span className="jarvis-tool-icon">{tool.icon}</span><span className="jarvis-tool-copy"><b>{tool.title}</b><small>{tool.detail}</small></span><span className="jarvis-tool-arrow">↗</span></button>)}</div><div className="jarvis-tool-foot"><span>✦</span>{copy?'২০টি Quick Access পেজ':'20 quick-access destinations'}</div></aside>
     </section>
+    <JarvisMonitoringPanel language={lang} />
+    <JarvisAnalyticsPanel language={lang} />
     <footer className="jarvis-footer"><span>QUICKTOOLBOX <b>JARVIS</b></span><span>{copy?'তোমার কাজ, তোমার নিয়ন্ত্রণ।':'Your tools. Your control.'}</span></footer>
     {pending&&<JarvisPermissionGate action={pending} onApprove={approve} onCancel={()=>setPending(null)}/>}
   </main>;

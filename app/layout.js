@@ -1,13 +1,11 @@
 import './globals.css';
 import './premium.css';
 import './site-polish.css';
-import './quicktoolbox-refresh.css';
-import './brand-signature.css';
-import './full-site-workspace.css';
 import SiteProviders from './providers';
 import QuickToolboxAssistant from '../components/QuickToolboxAssistant';
 import SiteHeader from '../components/SiteHeader';
 import ConsentAndAds from '../components/ConsentAndAds';
+import GoogleAnalyticsTracker from '../components/jarvis/GoogleAnalyticsTracker';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -90,6 +88,7 @@ export default function RootLayout({ children }) {
         <SiteProviders><SiteHeader />{children}</SiteProviders>
         <QuickToolboxAssistant />
         <ConsentAndAds />
+        <GoogleAnalyticsTracker measurementId={process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || ''} />
         <Analytics />
         <SpeedInsights />
       </body>

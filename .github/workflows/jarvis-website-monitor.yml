@@ -1,0 +1,76 @@
+name: JARVIS Website Monitoring
+
+on:
+  push:
+    branches:
+      - main
+      - fix/jarvis-monitoring-preview-safe
+  pull_request:
+    paths:
+      - '.github/scripts/jarvis-monitor.mjs'
+      - '.github/workflows/jarvis-website-monitor.yml'
+      - 'app/api/jarvis/monitor/**'
+      - 'components/jarvis/JarvisMonitoringPanel.jsx'
+      - 'lib/jarvis-monitoring.js'
+      - 'tests/jarvis-monitoring.test.mjs'
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: 'Exact Preview deployment URL to monitor (required for manual runs)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-website-monitor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate JARVIS monitoring integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run monitoring unit tests
+        run: npm test
+      - name: Build application
+        run: npm run build
+
+  monitor:
+    name: Check website health
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.site_url != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Monitor requested deployment
+        env:
+          SITE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.site_url || 'https://quicktoolbox-bd.vercel.app' }}
+        run: node .github/scripts/jarvis-monitor.mjs
+      - name: Save monitoring report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-website-monitor-report
+          path: jarvis-monitor-report.json
+          if-no-files-found: ignore
+          retention-days: 7
