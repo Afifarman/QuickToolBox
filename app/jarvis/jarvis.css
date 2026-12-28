@@ -401,3 +401,53 @@
     animation:none!important;transform:none!important;filter:none!important;
   }
 }
+
+
+/* Browser/performance hardening: keep 3D orientation intact and avoid costly filter animation */
+.jarvis-core-stage{animation:jarvis-stage-drift 14s ease-in-out infinite}
+.jarvis-core-stage::before{filter:none;opacity:.24;mix-blend-mode:normal;animation-duration:36s}
+.jarvis-core-stage::after{box-shadow:0 0 18px rgba(75,179,255,.07);animation-duration:18s}
+.jarvis-core{
+  will-change:transform;
+  filter:none;
+  animation:jarvis-float-safe 8s ease-in-out infinite;
+}
+.jarvis-core-inner{transform:translateZ(10px)}
+.jarvis-core-inner::after{animation-duration:10s;opacity:.5}
+.jarvis-core-glow{filter:none;animation:jarvis-glow-safe 8s ease-in-out infinite}
+.jarvis-orbit{will-change:auto}
+.jarvis-message-avatar,.jarvis-welcome-star{animation:none}
+.jarvis-voice-visualizer:not(.is-active) span{animation-duration:3.2s}
+@keyframes jarvis-float-safe{
+  0%,100%{transform:translate3d(0,0,0) rotateX(12deg) rotateY(-15deg)}
+  50%{transform:translate3d(0,-6px,0) rotateX(14deg) rotateY(-11deg)}
+}
+@keyframes jarvis-glow-safe{
+  0%,100%{opacity:.56;transform:scale(.98)}
+  50%{opacity:.78;transform:scale(1.025)}
+}
+/* Individual rotate preserves each orbit's original 3D transform on modern engines. */
+@supports (rotate:1deg){
+  .jarvis-orbit.orbit-one{animation:jarvis-orbit-spin 34s linear infinite}
+  .jarvis-orbit.orbit-two{animation:jarvis-orbit-spin 46s linear infinite reverse}
+  .jarvis-orbit.orbit-three{animation:jarvis-orbit-spin 58s linear infinite}
+  @keyframes jarvis-orbit-spin{from{rotate:0deg}to{rotate:360deg}}
+}
+/* Older engines retain the static tilted rings rather than losing their 3D orientation. */
+@media(max-width:720px){
+  .jarvis-core-stage::before{opacity:.16}
+  .jarvis-core-stage::after{box-shadow:none}
+  .jarvis-core-inner::after{display:none}
+}
+@media(hover:none), (pointer:coarse){
+  .jarvis-core-stage::before{opacity:.14}
+  .jarvis-tool-card:hover{transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .jarvis-core-stage,.jarvis-core-stage::before,.jarvis-core-stage::after,
+  .jarvis-core,.jarvis-core-glow,.jarvis-orbit,.jarvis-core-inner::after,
+  .jarvis-voice-visualizer span{
+    animation:none!important;transform:none!important;rotate:none!important;
+    translate:none!important;will-change:auto!important;
+  }
+}
