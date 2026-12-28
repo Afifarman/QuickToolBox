@@ -98,13 +98,28 @@ export default function PdfGuruInspiredHome() {
           </div>
           <div className="pg-trust"><span>✓ Free-first tools</span><span>✓ No installation</span><span>✓ Mobile friendly</span></div>
         </div>
-        <div className="pg-hero-art" aria-hidden="true">
-          <div className="pg-ring pg-ring-a" /><div className="pg-ring pg-ring-b" />
-          <div className="pg-core"><b>Q</b><small>QUICK<br />TOOLBOX</small></div>
-          <div className="pg-orbit-card pg-card-a"><b>✦</b><span>AI workspace</span><small>Ideas into action</small></div>
-          <div className="pg-orbit-card pg-card-b"><b>⇄</b><span>File tools</span><small>Convert with ease</small></div>
-          <div className="pg-orbit-card pg-card-c"><b>◈</b><span>Image studio</span><small>Create & prepare</small></div>
-        </div>
+        <aside className="pg-workflow-panel" aria-label="Popular workflows">
+          <div className="pg-workflow-panel-head">
+            <span className="pg-kicker">START WITH A TASK</span>
+            <span className="pg-workflow-note">Popular workflows</span>
+          </div>
+          <Link className="pg-workflow-row" href="/file-converter">
+            <span className="pg-workflow-icon pg-workflow-file">PDF</span>
+            <span className="pg-workflow-copy"><strong>Convert a file</strong><small>PDF, documents and images</small></span>
+            <span className="pg-workflow-arrow" aria-hidden="true">↗</span>
+          </Link>
+          <Link className="pg-workflow-row" href="/image-compressor">
+            <span className="pg-workflow-icon pg-workflow-image">IMG</span>
+            <span className="pg-workflow-copy"><strong>Prepare an image</strong><small>Compress, resize or convert</small></span>
+            <span className="pg-workflow-arrow" aria-hidden="true">↗</span>
+          </Link>
+          <Link className="pg-workflow-row" href="/student-tools/grade-calculator">
+            <span className="pg-workflow-icon pg-workflow-study">123</span>
+            <span className="pg-workflow-copy"><strong>Check a result</strong><small>Grades and study calculators</small></span>
+            <span className="pg-workflow-arrow" aria-hidden="true">↗</span>
+          </Link>
+          <div className="pg-workflow-foot"><span className="pg-workflow-foot-dot" /> 37 practical tools, one place</div>
+        </aside>
       </section>
 
       <section className="pg-directory" id="tool-directory">
