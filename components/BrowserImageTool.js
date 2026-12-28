@@ -46,7 +46,7 @@ export default function BrowserImageTool({mode}) {
  }
 
  const savings=result?Math.round((1-result.size/result.originalSize)*100):0;
- return <main style={styles.wrap}>
+ return <main className="qt-browser-image-tool" style={styles.wrap}>
   <p style={{letterSpacing:".14em",fontSize:12,fontWeight:800,color:"#8b7cff"}}>QUICKTOOLBOX · IMAGE WORKSPACE</p>
   <h1 style={{fontSize:"clamp(30px,5vw,48px)",margin:"10px 0"}}>{title}</h1>
   <p style={{color:"var(--muted-foreground,#aab2c5)"}}>Process images locally in your browser. Files are not uploaded to a server.</p>
