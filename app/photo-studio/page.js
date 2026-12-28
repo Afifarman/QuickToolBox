@@ -26,15 +26,13 @@ export default function PhotoStudioPage() {
           </div>
           <div className="qt-studio-trust"><span>✓ Files stay on your device</span><span>✓ A4 print-ready PDFs</span></div>
         </div>
-        <div className="qt-studio-visual" aria-label="Photo studio preview illustration">
-          <div className="qt-studio-visual-top"><span>YOUR CREATIVE SPACE</span><span className="qt-studio-live-dot">● LOCAL</span></div>
-          <div className="qt-studio-photo-stack">
-            <div className="qt-studio-photo-back"><span>PHOTO SHEET</span></div>
-            <div className="qt-studio-photo-front"><div className="qt-studio-portrait"><span>✦</span></div><b>35 × 45 mm</b><small>PRINT READY</small></div>
-            <div className="qt-studio-float-tag">✦ 300 DPI</div>
-          </div>
-          <div className="qt-studio-visual-bottom"><span>01 / CROP</span><span>02 / ARRANGE</span><span>03 / EXPORT</span></div>
-        </div>
+        <aside className="qt-studio-process" aria-label="How the photo studio works">
+          <div className="qt-studio-process-head"><span>THE WORKFLOW</span><strong>From image to print</strong></div>
+          <div className="qt-studio-process-row"><span>01</span><div><b>Prepare your image</b><small>Upload a JPG, PNG or WebP file</small></div></div>
+          <div className="qt-studio-process-row"><span>02</span><div><b>Set the layout</b><small>Choose photo size, copies or card sides</small></div></div>
+          <div className="qt-studio-process-row"><span>03</span><div><b>Export a PDF</b><small>Arrange the result on an A4 page</small></div></div>
+          <p>Files are processed in your browser.</p>
+        </aside>
       </section>
 
       <section className="qt-studio-tools" aria-label="Photo studio features">
