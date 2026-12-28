@@ -10,7 +10,7 @@ test('planner classifies Bangla and English requests without executing them', ()
   const plan = createJarvisPlan('Fix the broken converter');
   assert.equal(plan.execution, 'planning_only');
   assert.equal(plan.approvalRequired, true);
-  assert.match(plan.steps[1], /approval/i);
+  assert.match(plan.steps[2], /approval/i);
 });
 
 test('empty requests produce no executable plan', () => {
