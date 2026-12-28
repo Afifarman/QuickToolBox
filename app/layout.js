@@ -4,6 +4,7 @@ import './site-polish.css';
 import './human-editorial.css';
 import './workspace-editorial.css';
 import './wordpress-readability.css';
+import './tool-workspaces-human.css';
 import SiteProviders from './providers';
 import QuickToolboxAssistant from '../components/QuickToolboxAssistant';
 import SiteHeader from '../components/SiteHeader';
