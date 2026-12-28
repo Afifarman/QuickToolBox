@@ -319,3 +319,85 @@
     animation:none!important;translate:none!important;
   }
 }
+
+
+/* Smooth realism refinement: slower inertia, softer light and GPU-friendly motion */
+.jarvis-core-stage{
+  animation:jarvis-stage-drift 12s cubic-bezier(.37,0,.23,1) infinite;
+  transform:translateZ(0);
+}
+.jarvis-core-stage::before{
+  opacity:.34;
+  filter:blur(11px);
+  animation:jarvis-energy-spin 28s linear infinite;
+}
+.jarvis-core-stage::after{
+  border-color:rgba(125,218,255,.12);
+  box-shadow:0 0 34px rgba(75,179,255,.09),inset 0 0 30px rgba(123,103,255,.07);
+  animation:jarvis-platform 15s cubic-bezier(.45,0,.25,1) infinite;
+}
+.jarvis-core{
+  animation:jarvis-float-real 7.5s cubic-bezier(.37,0,.23,1) infinite,
+             jarvis-core-breathe-real 7s ease-in-out infinite;
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.2));
+}
+.jarvis-core-inner{
+  box-shadow:inset 0 0 20px rgba(141,233,255,.34),0 0 26px rgba(60,156,255,.3);
+}
+.jarvis-core-inner::after{
+  animation:jarvis-glass-sweep-real 8.5s cubic-bezier(.4,0,.2,1) infinite;
+  opacity:.72;
+}
+.jarvis-orbit.orbit-one{animation:jarvis-orbit-real 30s linear infinite}
+.jarvis-orbit.orbit-two{animation:jarvis-orbit-real 42s linear infinite reverse}
+.jarvis-orbit.orbit-three{animation:jarvis-orbit-real 52s linear infinite}
+.jarvis-core-glow{
+  opacity:.75;
+  animation:jarvis-glow-real 7s ease-in-out infinite;
+}
+.jarvis-message-avatar{animation:jarvis-avatar-real 6s ease-in-out infinite}
+.jarvis-welcome-star{animation:jarvis-welcome-real 4.8s ease-in-out infinite}
+.jarvis-voice-visualizer:not(.is-active) span{animation-duration:2.8s}
+.jarvis-voice-visualizer.is-active span{animation-duration:.72s}
+@keyframes jarvis-float-real{
+  0%,100%{transform:translate3d(0,0,0) rotateX(10deg) rotateY(-11deg)}
+  50%{transform:translate3d(0,-7px,0) rotateX(13deg) rotateY(-7deg)}
+}
+@keyframes jarvis-core-breathe-real{
+  0%,100%{filter:brightness(1) saturate(1) drop-shadow(0 0 0 rgba(90,210,255,0))}
+  50%{filter:brightness(1.07) saturate(1.08) drop-shadow(0 0 9px rgba(90,210,255,.13))}
+}
+@keyframes jarvis-orbit-real{to{transform:rotate(360deg)}}
+@keyframes jarvis-platform{
+  0%,100%{transform:rotateX(72deg) rotateZ(-18deg) scale(.985);opacity:.42}
+  50%{transform:rotateX(72deg) rotateZ(-5deg) scale(1.015);opacity:.68}
+}
+@keyframes jarvis-glass-sweep-real{
+  0%,22%{left:-48%;opacity:0}
+  34%{opacity:.75}
+  58%,100%{left:128%;opacity:0}
+}
+@keyframes jarvis-glow-real{
+  0%,100%{opacity:.58;transform:scale(.97)}
+  50%{opacity:.86;transform:scale(1.035)}
+}
+@keyframes jarvis-avatar-real{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-1px,0)}}
+@keyframes jarvis-welcome-real{
+  0%,100%{box-shadow:0 0 18px rgba(58,197,229,.12)}
+  50%{box-shadow:0 0 25px rgba(58,197,229,.24)}
+}
+@media(hover:hover) and (pointer:fine){
+  .jarvis-tool-card,.jarvis-suggestions button,.jarvis-mic-button,.jarvis-composer button{
+    transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease,filter .28s ease;
+  }
+  .jarvis-tool-card:hover{transform:translate3d(0,-2px,0)}
+  .jarvis-mic-button:hover,.jarvis-composer button:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(70,145,210,.25)}
+}
+@media(prefers-reduced-motion:reduce){
+  .jarvis-core-stage,.jarvis-core-stage::before,.jarvis-core-stage::after,
+  .jarvis-core,.jarvis-core-inner::after,.jarvis-core-glow,
+  .jarvis-orbit,.jarvis-message-avatar,.jarvis-welcome-star,
+  .jarvis-voice-visualizer span{
+    animation:none!important;transform:none!important;filter:none!important;
+  }
+}
