@@ -19,7 +19,12 @@ test('iOS Safari compatibility covers safe areas, dynamic viewport and touch beh
 });
 
 test('mobile form controls use a readable font size to avoid iOS focus zoom', () => {
-  assert.match(compatibility, /input,\s*select,\s*textarea\s*\{[\s\S]*?font-size:\s*16px/);
+  const mobileRules = compatibility.split('@media (max-width: 760px)')[1] || '';
+  assert.match(mobileRules, /input,\s*select,\s*textarea[\s\S]*?font-size:\s*16px/);
+});
+
+test('native select and checkbox styling is not globally removed', () => {
+  assert.doesNotMatch(compatibility, /input,\s*textarea,\s*select\s*\{[^}]*appearance:\s*none/);
 });
 
 test('reduced-motion preference is respected', () => {
